@@ -17,18 +17,17 @@ for prose docstrings in reStructuredText with the roles and fields of Sphinx.
 
 Add it to the dev dependencies of the project to check:
 
-```toml
-[dependency-groups]
-lint = ["docinspector"]
-
-[tool.uv.sources]
-docinspector = {path = "../docinspector", editable = true}
+```bash
+uv add --group lint docinspector
 ```
 
 Don't use `uv tool` or `uvx`: to verify roles like ``:class:`wx.Frame` ``,
 docinspector needs the installed dependencies of your project, so it must run in
 the same environment. Of your own code it only reads the source, without
 running it.
+
+**Security:** installed packages that docstrings or imports mention are
+imported, which runs their code. Only check projects that you trust.
 
 ## Usage
 
@@ -48,12 +47,12 @@ src/app/core.py:12: [raises] raises KeyError, but :exc:`KeyError` is missing
 
 | Page | Content |
 |---|---|
-| [Installation](docs/source/pages/installation.rst) | Set up as dev dependency |
-| [Usage](docs/source/pages/usage.rst) | Command line, exit codes, quality gate |
-| [Settings](docs/source/pages/settings.rst) | `[tool.docinspector]` in `pyproject.toml` |
-| [How to write docstrings](docs/source/pages/style.rst) | The style in full |
-| [Rules](docs/source/pages/rules.rst) | Each check with a bad and a good example |
-| [API reference](docs/source/pages/api.rst) | Use as a library |
+| [Installation][installation] | Set up as dev dependency |
+| [Usage][usage] | Command line, exit codes, quality gate |
+| [Settings][settings] | `[tool.docinspector]` in `pyproject.toml` |
+| [How to write docstrings][docstrings] | The style in full |
+| [Rules][rules] | Each check with a bad and a good example |
+| [API reference][api] | Use as a library |
 
 ## Development
 
@@ -72,12 +71,24 @@ git config core.hooksPath dev/githooks   # run the gate before each commit
 | Build sdist and wheel | `uv build` |
 
 Project metadata, including the version, lives only in `pyproject.toml`.
-Code style: [dev/STYLE.md](dev/STYLE.md); architecture: [dev/SPEC.md](dev/SPEC.md).
+Code style: [dev/STYLE.md][style]; architecture: [dev/SPEC.md][spec].
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md).
+See [CHANGELOG.md][changelog].
 
 ## Licence
 
-[MIT](LICENSE.txt) © Harald Hanöfner
+[MIT][licence] © Harald Hanöfner
+
+<!-- Absolute, as PyPI can't resolve relative links -->
+[installation]: https://github.com/FreeHarry/docinspector/blob/main/docs/source/pages/installation.rst
+[usage]: https://github.com/FreeHarry/docinspector/blob/main/docs/source/pages/usage.rst
+[settings]: https://github.com/FreeHarry/docinspector/blob/main/docs/source/pages/settings.rst
+[docstrings]: https://github.com/FreeHarry/docinspector/blob/main/docs/source/pages/style.rst
+[rules]: https://github.com/FreeHarry/docinspector/blob/main/docs/source/pages/rules.rst
+[api]: https://github.com/FreeHarry/docinspector/blob/main/docs/source/pages/api.rst
+[style]: https://github.com/FreeHarry/docinspector/blob/main/dev/STYLE.md
+[spec]: https://github.com/FreeHarry/docinspector/blob/main/dev/SPEC.md
+[changelog]: https://github.com/FreeHarry/docinspector/blob/main/CHANGELOG.md
+[licence]: https://github.com/FreeHarry/docinspector/blob/main/LICENSE.txt

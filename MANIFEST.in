@@ -4,11 +4,15 @@ include .gitattributes
 include .gitignore
 include *.txt *.md *.toml
 include MANIFEST.in
+exclude CLAUDE.md TODO.md
 
-graft dev
 graft docs
 graft tests
 
+prune dev
 prune docs/build
+
+# Part of the documentation
+include dev/STYLE.md
 
 global-exclude *.py[cod]

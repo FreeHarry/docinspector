@@ -1,6 +1,6 @@
 [build-system]
 build-backend = "setuptools.build_meta"
-requires = ["setuptools"]
+requires = ["setuptools>=77.0.3"]
 
 [project]
 name = "docinspector"
@@ -28,6 +28,12 @@ requires-python = ">=3.13.4"
 
 [project.scripts]
 docinspector = "docinspector.__main__:launch"
+
+[project.urls]
+Repository = "https://github.com/FreeHarry/docinspector"
+Documentation = "https://github.com/FreeHarry/docinspector/tree/main/docs/source/pages"
+Changelog = "https://github.com/FreeHarry/docinspector/blob/main/CHANGELOG.md"
+Issues = "https://github.com/FreeHarry/docinspector/issues"
 
 [dependency-groups]
 dev = [

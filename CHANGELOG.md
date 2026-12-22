@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-22
+
 ### Added
 - Command `docinspector` checks docstrings against the code and markup rules.
 - Settings in `[tool.docinspector]`: files, ignored rules, extra Sphinx markup.

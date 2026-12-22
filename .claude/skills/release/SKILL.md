@@ -22,4 +22,5 @@ Argument, missing → ask:
 5. `uv audit --locked`. Findings → stop and report.
 6. Show the diff, wait for OK.
 7. `git commit -am "Release vV"` and `git tag -a vV -m "Release vV"`.
-8. Never push. Say: "Push with `git push --follow-tags`."
+8. Never push. Say: "Push with `git push --follow-tags`, then approve the
+   `pypi` deployment on GitHub; the upload to PyPI is final."
