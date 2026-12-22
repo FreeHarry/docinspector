@@ -21,7 +21,8 @@ def test_class_uses_parameters_of_init(
 def test_dataclass_fields_are_parameters(tmp_path: Path) -> None:
     source = 'class A(NamedTuple):\n    """``a`` and ``b``."""\n    a: int\n'
     assert problems(tmp_path, source) == [
-        "``b`` is no parameter; use a role for other names"
+        "``b`` is no parameter; "
+        "use a role for other names, :code: for other text"
     ]
 
 
@@ -41,7 +42,8 @@ def test_parameters_of_new_are_known(tmp_path: Path) -> None:
     source = 'class A:\n    """``a`` and ``b``."""\n'
     source += "    def __new__(cls, a): ...\n"
     assert problems(tmp_path, source) == [
-        "``b`` is no parameter; use a role for other names"
+        "``b`` is no parameter; "
+        "use a role for other names, :code: for other text"
     ]
 
 
@@ -63,14 +65,16 @@ def test_inherited_parameters_are_known(tmp_path: Path) -> None:
     source = "class A:\n    def __init__(self, a): ...\n\n\n"
     source += 'class B(A):\n    """``a`` and ``b``."""\n'
     assert problems(tmp_path, source) == [
-        "``b`` is no parameter; use a role for other names"
+        "``b`` is no parameter; "
+        "use a role for other names, :code: for other text"
     ]
 
 
 def test_parameters_of_outer_function_are_known(tmp_path: Path) -> None:
     source = 'def f(a):\n    def g():\n        """``a`` and ``b``."""\n'
     assert problems(tmp_path, source) == [
-        "``b`` is no parameter; use a role for other names"
+        "``b`` is no parameter; "
+        "use a role for other names, :code: for other text"
     ]
 
 

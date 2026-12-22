@@ -1,6 +1,8 @@
 """Settings: reading, validation and effect."""
 
 import re
+import textwrap
+import tomllib
 from pathlib import Path, PurePath
 
 import pytest
@@ -18,7 +20,7 @@ from docstrict.config import (
 from tests.factory import check, problems
 
 NAMES = st.text(alphabet="abc_", min_size=1, max_size=5)
-README = Path(__file__).resolve().parent.parent / "README.md"
+PAGES = Path(__file__).resolve().parent.parent / "docs/source/pages"
 
 # One source per rule that breaks only this rule.
 BROKEN = {
@@ -52,6 +54,7 @@ def test_all_settings_are_read(tmp_path: Path) -> None:
 [tool.docstrict]
 include = ["app"]
 exclude = ["app/x"]
+generated-markers = ["made by"]
 source-roots = ["app"]
 ignore = ["roles"]
 per-file-ignores = {"a.py" = ["raises", "fields"]}
@@ -63,6 +66,7 @@ extra-directives = ["versionadded"]
     assert read_config(tmp_path) == Config(
         include=("app",),
         exclude=("app/x",),
+        generated_markers=("made by",),
         source_roots=("app",),
         ignore=("roles",),
         per_file_ignores={"a.py": ("raises", "fields")},
@@ -198,7 +202,30 @@ def test_content_of_extra_directives_is_checked(
     assert {item.rule for item in check(tmp_path, source)} == {"syntax"}
 
 
-def test_readme_names_all_rules_and_settings() -> None:
-    text = README.read_text(encoding="utf-8")
-    keys = [name.replace("_", "-") for name in Config.__dataclass_fields__]
-    assert [x for x in (*RULES, *keys) if f"| `{x}` |" not in text] == []
+# ============================================================================ #
+# Documentation
+
+
+def test_documented_defaults_are_complete() -> None:
+    text = (PAGES / "settings.rst").read_text(encoding="utf-8")
+    block = text.split(".. code-block:: toml\n")[1].split("\n\n")[0]
+    table = tomllib.loads(textwrap.dedent(block))["tool"]["docstrict"]
+    names = [name.replace("_", "-") for name in Config.__dataclass_fields__]
+    assert list(table) == names
+    assert parse_config(table) == Config()
+    assert [name for name in names if f"\n``{name}``\n" not in text] == []
+
+
+@pytest.mark.parametrize("rule", RULES)
+def test_documented_examples_fit_the_rule(tmp_path: Path, rule: str) -> None:
+    text = (PAGES / "rules.rst").read_text(encoding="utf-8")
+    section = text.split(f".. _rule-{rule}:\n")[1].split("\n.. _rule-")[0]
+    bad, *good = (
+        textwrap.dedent(block)
+        for block in re.findall(
+            r":caption: (?:Bad|Good).*\n\n((?:   .*\n|\n)+)", section
+        )
+    )
+    assert {item.rule for item in check(tmp_path, bad)} == {rule}
+    assert good
+    assert [item for text in good for item in check(tmp_path, text)] == []

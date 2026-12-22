@@ -8,7 +8,7 @@ from docstrict.source import Project
 
 FILES = {
     "src/sample/__init__.py": "",
-    "src/sample/conf.py": "JOKER = '*'\n",
+    "src/sample/conf.py": "JOKER = '*'\nlog = print\n",
     "src/sample/core/__init__.py": "",
     "src/sample/core/units.py": (
         "from .. import conf\n\n\nclass Node:\n    def get_dt(self): ...\n"

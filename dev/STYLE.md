@@ -1,7 +1,6 @@
 # Code Style
 
 Rules ruff and ty cannot enforce. Line length 80 (ruff).
-`docstrict` checks docstrings in the gate.
 
 ## Module
 
@@ -27,44 +26,16 @@ Rules ruff and ty cannot enforce. Line length 80 (ruff).
 
 ## Docstrings
 
-1. Write reStructuredText with the roles and fields of Sphinx's Python
-   domain, plus `:yield:`.
+`docstrict` checks markup, names, fields and exceptions in the gate.
+
+1. Write reStructuredText prose with Sphinx's Python roles; no sections.
 2. Describe what callers need: purpose, effects, constraints, units; never
    implementation steps, types or history.
-3. Summary is one short sentence on the first line, after the opening quotes,
-   never wrapped.
-4. Prefer one line, if name, types and summary say enough:
-
-    ```python
-    def run(args: argparse.Namespace) -> None:
-        """Do the actual work."""
-    ```
-
-5. Otherwise add a blank line and prose; explain only what isn't clear:
-
-    ```python
-    def read_version(projdir: Path) -> str:
-        """Return the version from 'pyproject.toml' or the metadata.
-
-        ``projdir`` may lack the file, as in frozen builds. Raise
-        :exc:`LookupError` if neither source provides a version.
-        """
-    ```
-
-6. Use fields only if most parameters need explaining and prose gets hard to
-   read; never sections:
-    - `:param x:` for every parameter, in signature order; no types
-    - then `:return:` or `:yield:` if needed, and `:raises KeyError:`
-    - descriptions start with a capital and end with a period
-7. Name every exception the function raises itself (not in `tests/`).
-8. Mention return values only if they need explaining.
-9. Markup:
-    - own parameter, command or code: ` ``name`` `
-    - builtin constant or type: `` `None` ``, `` `dict` ``
-    - other names: ``:class:`units.Node` ``, `:exc:`, `:func:`, `:meth:`,
-      `:attr:`, `:data:`, `:mod:`; as imported in the module, or absolute
-    - literal values and names that no role can find: `'Reader'`
-10. No comment between signature and docstring.
+3. Prefer one line, if name, types and summary say enough; else add prose
+   that explains only what isn't clear.
+4. Use fields only if most parameters need explaining and prose gets hard to
+   read; then for every parameter.
+5. Mention return values only if they need explaining.
 
 ## Comments
 

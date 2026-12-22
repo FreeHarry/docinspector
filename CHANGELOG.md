@@ -6,7 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 - Command `docstrict` checks docstrings against the code and markup rules.
-- Settings in `[tool.docstrict]`: paths, ignored rules, extra Sphinx markup.
+- Settings in `[tool.docstrict]`: files, ignored rules, extra Sphinx markup.
+- Documentation in `docs/`: usage, settings, docstring style, rules and API.
 
 ---
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),

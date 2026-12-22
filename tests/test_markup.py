@@ -15,6 +15,8 @@ from tests.factory import in_function, in_method, problems
     [
         "Use ``a``, ``*args``, ``**kwargs`` and ``a.name``.",
         "Run ``uv run x`` with ``--fix`` in ``bin/``.",
+        "Run :code:`git` and :code:`x.y()`.",
+        "Read ``pyproject.toml``, ``conf.py``, ``setup.iss``, ``a.tar.zip``.",
         "Return `True`, `None` or a `dict`.",
         "Mention 'None' and 'go' as text.",
         ":class:`Child`, :class:`Base` and :class:`~u.Node`.",
@@ -35,12 +37,27 @@ def test_valid_markup(tmp_path: Path, text: str) -> None:
     assert in_method(tmp_path, text) == []
 
 
+@pytest.mark.parametrize("code", ["", "def boom(): ...\n"])
+def test_mentioned_files_are_not_imported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, code: str
+) -> None:
+    folder = tmp_path / "foreign"
+    folder.mkdir()
+    (folder / "boom.py").write_text("raise SystemExit\n", encoding="utf-8")
+    monkeypatch.syspath_prepend(folder)
+    source = f'"""Run ``boom.py``."""\n{code}'
+    assert problems(tmp_path / "project", source) == []
+
+
 @pytest.mark.parametrize(
     ("text", "problem"),
     [
         ("Use ``b``.", "``b`` is no parameter"),
         ("Use ``kept``.", "``kept`` is no parameter"),
         ("Use ``helper()``.", "``helper()`` is no parameter"),
+        ("Use ``conf.JOKER``.", "``conf.JOKER`` is no parameter"),
+        ("Use ``conf.log``.", "``conf.log`` is no parameter"),
+        ("Use ``toml``.", "``toml`` is no parameter"),
         ("Return None.", "None without backticks"),
         ("Return `a`.", "`a` is no builtin"),
         ("Raise `KeyError`.", "needs the role :exc:"),
@@ -114,6 +131,7 @@ def test_complete_fields(tmp_path: Path, fields: tuple[str, ...]) -> None:
         ((*FIELDS, ":raises Gone: If."), "':raises Gone:' is no exception"),
         ((*FIELDS, ":raises Base: If."), "':raises Base:' is no exception"),
         ((*FIELDS, ":returns: It."), "unknown field ':returns:'"),
+        ((*FIELDS, ":yield: It."), "unknown field ':yield:'"),
         ((*FIELDS, ":raise KeyError: If."), "unknown field ':raise KeyError:'"),
         ((*FIELDS, ":arg b: It."), "unknown field ':arg b:'"),
         ((*FIELDS, ":return x: It."), "takes no argument"),

@@ -5,7 +5,7 @@ skill. Max 80 lines, one line per entry.
 
 ## Purpose
 
-- Check that docstrings match the code and the markup rules of `STYLE.md`.
+- Check that docstrings match the code and the style in `docs/`.
 - Used as a dev dependency in the quality gate and edit hooks of other repos.
 
 ## Modules
@@ -35,4 +35,6 @@ Each module imports only from those above it.
 - docutils instead of regexes: exact reStructuredText errors.
 - Wrong settings are usage errors, so that typos can't weaken a gate.
 - `exclude` applies to given paths, too, so hooks can pass any file.
-- Generated files are recognised by their header, not by settings.
+- `docs/` holds the docstring rules in full, `STYLE.md` only unchecked ones.
+- Double backticks are for parameters, `:code:` is the way out for other words.
+- Generated files are recognised by markers in their header, not by paths.

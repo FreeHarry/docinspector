@@ -14,6 +14,7 @@ from docstrict.lookup import (
     is_exception,
     kind,
     look_up,
+    member,
     parameters,
     unalias,
 )
@@ -29,15 +30,20 @@ from docstrict.source import (
 )
 
 CONSTANTS = {"True", "False", "None", "Ellipsis", "NotImplemented"}
-FIELDS = ("param", "return", "yield", "raises")
+FIELDS = ("param", "return", "raises")
 NAME = re.compile(r"\*{0,2}([^\W\d]\w*)(?:\.\w+)*(?:\(\))?")
+FILE = re.compile(
+    r"[\w.]+\.(?:bat|cfg|cmd|conf|css|csv|db|dll|exe|html?|ico|ini|ipynb|iss|js"
+    r"|json|lock|log|md|pdf|png|pot?|pyi?|rst|sh|sql|svg|toml|txt|xlsx?"
+    r"|xml|ya?ml|zip)"
+)
 PLAIN = re.compile(r"(?<![\w.'\"])(?:True|False|None)(?![\w'\"])")
 RETURN = re.compile(
     r"(?:^|[.;]\s+|\n\s*:)returns?\b"
     r"(?!\s+(?:early|immediately|to|when|without)\b)",
     re.IGNORECASE,
 )
-YIELD = re.compile(r"(?:^|[.;]\s+|\n\s*:)yields?\b", re.IGNORECASE)
+YIELD = re.compile(r"(?:^|[.;]\s+)yields?\b", re.IGNORECASE)
 ITERATOR = re.compile(r"(?:\w+\.)*(?:Async)?(?:Iterator|Iterable|Generator)\b")
 SECTION = re.compile(
     r"((?:Keyword )?Arg(?:ument)?s|(?:Other )?Parameters|Attributes|Methods"
@@ -74,6 +80,23 @@ class Docstring:
         """Return what ``target`` means here, if anything."""
         return look_up(target, self.module, self.scopes)
 
+    def is_file(self, name: str) -> bool:
+        """Check whether ``name`` is a file name, not a name in the code."""
+        if not FILE.fullmatch(name):
+            return False
+        first, *rest = name.split(".")
+        # Never import a file like 'setup.py' only because it is mentioned.
+        if not (
+            first in self.module.names
+            or first in self.module.imports
+            or self.module.project.own_module(first)
+        ):
+            return True
+        found = self.look_up(first)
+        for part in rest:
+            found = found and member(found, part)
+        return not found
+
     def check(self) -> t.Iterator[tuple[str, str]]:
         """Yield the rule and text of each problem.
 
@@ -104,11 +127,16 @@ class Docstring:
         }
         for node in self.markup.tree.findall(nodes.literal):
             name = NAME.fullmatch(node.astext())
-            if name and name[1] not in known:
+            if (
+                name
+                and name[1] not in known
+                and "code" not in node["classes"]  # the role 'code'
+                and not self.is_file(name[0])
+            ):
                 yield (
                     "literals",
                     f"``{name[0]}`` is no parameter; "
-                    "use a role for other names",
+                    "use a role for other names, :code: for other text",
                 )
         for role, target in self.markup.roles:
             found = self.look_up(target)
@@ -163,7 +191,7 @@ class Docstring:
                 yield "fields", f"field {label} without ':param:'; use prose"
             elif name == "raises" and not is_exception(self.look_up(arg)):
                 yield "fields", f"{label} is no exception"
-            elif arg and name in {"return", "yield"}:
+            elif arg and name == "return":
                 yield "fields", f"field {label} takes no argument"
             if name in FIELDS and (
                 text[:1].islower() or not text.endswith(".")
@@ -172,11 +200,8 @@ class Docstring:
         order = [FIELDS.index(name) for name in names if name in FIELDS]
         if order != sorted(order):
             yield "fields", f"fields are not in the order {', '.join(FIELDS)}"
-        yield from (
-            ("fields", f"field ':{name}:' is repeated")
-            for name in ("return", "yield")
-            if names.count(name) > 1
-        )
+        if names.count("return") > 1:
+            yield "fields", "field ':return:' is repeated"
         raises = [
             arg for name, arg, _ in self.markup.fields if name == "raises"
         ]

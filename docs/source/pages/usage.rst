@@ -1,0 +1,83 @@
+*****
+Usage
+*****
+
+Command line
+============
+
+.. code-block:: text
+
+   docstrict [-h] [--version] [-v] [PATH ...]
+
+.. program:: docstrict
+
+.. option:: PATH
+
+   File or folder to check. Without it, the paths in `include` are checked.
+
+.. option:: -v, --verbose
+
+   Log debug messages, such as the settings in use.
+
+.. option:: --version
+
+   Show the version.
+
+.. option:: -h, --help
+
+   Show the help.
+
+The project is the nearest folder upwards from the current one that has a
+``pyproject.toml``. The `settings <settings>` are read from there.
+
+Output
+======
+
+Each problem is one line on stdout with file, line, `rule <rules>` and text.
+Log messages go to stderr.
+
+.. code-block:: text
+
+   src/app/core.py:12: [raises] raises KeyError, but :exc:`KeyError` is missing
+
+.. list-table::
+   :header-rows: 1
+
+   * - Exit code
+     - Meaning
+   * - 0
+     - No problems
+   * - 1
+     - Problems found, or an unexpected error
+   * - 2
+     - Wrong arguments or settings
+
+Quality gate
+============
+
+Run it from the project root, next to the other linters:
+
+.. code-block:: bash
+
+   uv run ruff check
+   uv run docstrict
+
+Edit hooks can pass any single file: `exclude` applies to given paths, too.
+
+.. code-block:: bash
+
+   uv run docstrict src/app/core.py
+
+.. _style-rules:
+
+Style rules for authors
+=======================
+
+``docstrict`` can't judge whether a text is useful or too long. Put these rules
+into the style guide of your project, or into the instructions of an AI coding
+agent:
+
+.. literalinclude:: ../../../dev/STYLE.md
+   :language: markdown
+   :start-at: ## Docstrings
+   :end-before: ## Comments
