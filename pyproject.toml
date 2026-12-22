@@ -1,0 +1,104 @@
+[build-system]
+build-backend = "setuptools.build_meta"
+requires = ["setuptools"]
+
+[project]
+name = "docstrict"
+version = "0.1.0"
+description = "Check that docstrings match the code and strict markup rules."
+authors = [{name = "Harald Hanöfner"}]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX",
+  "Operating System :: MacOS",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Topic :: Software Development :: Quality Assurance",
+  "Programming Language :: Python",
+]
+dependencies = [
+    "docutils>=0.23.1",
+]
+keywords = ["docstring", "linter", "restructuredtext", "sphinx"]
+license = "MIT"
+license-files = ["LICENSE.txt"]
+readme = "README.md"
+requires-python = ">=3.13.4"
+
+[project.scripts]
+docstrict = "docstrict.__main__:launch"
+
+[dependency-groups]
+dev = [
+  "build>=1.6.1",
+  "pip>=26.3.1",
+  "setuptools>=84.2.1",
+  "wheel>=0.48.0",
+  {include-group = "docs"},
+  {include-group = "lint"},
+  {include-group = "test"},
+]
+docs = [
+  "furo>=2025.12.19",
+  "myst-parser>=5.2.0",
+  "sphinx-click>=6.2.0",
+  "sphinx-copybutton>=0.5.2",
+  "sphinx>=9.2.0",
+]
+lint = [
+  "ruff>=0.17.7",
+  "ty>=1.4.0",
+]
+test = [
+  "hypothesis>=6.177.0",
+  "pytest>=9.2.0",
+  "pytest-cov>=7.1.0",
+]
+
+[tool.setuptools]
+zip-safe = false
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 80
+show-fixes = true
+
+[tool.ruff.lint]
+select = [
+    "A004", "A005", "ANN", "B", "BLE", "C4", "D200", "D202", "D205", "D209",
+    "D212", "D300", "D301", "D400", "D401", "D402", "D403", "D404", "D419",
+    "E", "F", "G", "I", "LOG", "N", "PGH", "PLC0415", "PT", "PTH", "RUF",
+    "S", "SIM", "UP", "W",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"dev/**" = ["S603", "S607"]
+"tests/**" = ["S101", "S603"]
+
+[tool.pytest.ini_options]
+addopts = "-q --strict-markers"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+patch = ["subprocess"]
+source = ["docstrict"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true
+
+[tool.ty.environment]
+python = ".venv"
+python-platform = "all"
+
+[tool.ty.rules]
+missing-type-argument = "error"
+
+[tool.uv]
+required-version = ">=0.13"
+preview-features = ["audit-command", "centralized-project-envs"]

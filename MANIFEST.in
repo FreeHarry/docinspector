@@ -1,0 +1,12 @@
+# Definition rules for additional files within this package
+
+include .gitattributes
+include .gitignore
+include *.txt *.md *.toml
+include MANIFEST.in
+
+graft dev
+graft docs
+graft tests
+
+global-exclude *.py[cod]

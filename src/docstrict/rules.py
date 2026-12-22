@@ -1,0 +1,279 @@
+"""The rules: what a docstring must look like."""
+
+import ast
+import builtins
+import dataclasses
+import re
+import typing as t
+
+from docutils import nodes
+
+from docstrict.lookup import (
+    Found,
+    class_name,
+    is_exception,
+    kind,
+    look_up,
+    parameters,
+    unalias,
+)
+from docstrict.markup import CODE, Markup
+from docstrict.raising import body_nodes, raised_exceptions
+from docstrict.source import (
+    FUNCTION,
+    OWNERS,
+    Documented,
+    Function,
+    Module,
+    last_name,
+)
+
+CONSTANTS = {"True", "False", "None", "Ellipsis", "NotImplemented"}
+FIELDS = ("param", "return", "yield", "raises")
+NAME = re.compile(r"\*{0,2}([^\W\d]\w*)(?:\.\w+)*(?:\(\))?")
+PLAIN = re.compile(r"(?<![\w.'\"])(?:True|False|None)(?![\w'\"])")
+RETURN = re.compile(
+    r"(?:^|[.;]\s+|\n\s*:)returns?\b"
+    r"(?!\s+(?:early|immediately|to|when|without)\b)",
+    re.IGNORECASE,
+)
+YIELD = re.compile(r"(?:^|[.;]\s+|\n\s*:)yields?\b", re.IGNORECASE)
+ITERATOR = re.compile(r"(?:\w+\.)*(?:Async)?(?:Iterator|Iterable|Generator)\b")
+SECTION = re.compile(
+    r"((?:Keyword )?Arg(?:ument)?s|(?:Other )?Parameters|Attributes|Methods"
+    r"|Returns?|Yields?|Receives|Raises|Warns|Warnings?|Examples?|Notes?"
+    r"|References|See Also|Todo)(?::\s*(?:\n|$)|\s*$)"
+)
+
+# ============================================================================ #
+# Docstrings
+
+
+@dataclasses.dataclass
+class Docstring:
+    """The docstring ``markup`` of ``node``.
+
+    ``scopes`` are the classes and functions around it, itself included. The
+    rules in ``ignored`` are not checked.
+    """
+
+    markup: Markup
+    node: Documented
+    module: Module
+    scopes: list[ast.AST]
+    ignored: t.Collection[str] = ()
+
+    # ========== #
+
+    @property
+    def text(self) -> str:
+        """The source text."""
+        return self.markup.text
+
+    def look_up(self, target: str) -> Found | None:
+        """Return what ``target`` means here, if anything."""
+        return look_up(target, self.module, self.scopes)
+
+    def check(self) -> t.Iterator[tuple[str, str]]:
+        """Yield the rule and text of each problem.
+
+        Invalid markup hides the other problems.
+        """
+        if self.markup.errors and "syntax" not in self.ignored:
+            yield from (("syntax", text) for text in self.markup.errors)
+            return
+        for rule, text in self.check_content():
+            if rule not in self.ignored:
+                yield rule, text
+
+    def check_content(self) -> t.Iterator[tuple[str, str]]:
+        """Yield all problems besides invalid markup."""
+        yield from self.check_names()
+        yield from self.check_text()
+        yield from self.check_fields()
+        if isinstance(self.node, FUNCTION):
+            yield from self.check_function(self.node)
+
+    def check_names(self) -> t.Iterator[tuple[str, str]]:
+        """Yield the names that are outdated or wrongly marked."""
+        known = {
+            name
+            for scope in (self.node, *self.scopes)
+            if scope is self.node or isinstance(scope, FUNCTION)
+            for name in parameters(Found(scope, self.module))
+        }
+        for node in self.markup.tree.findall(nodes.literal):
+            name = NAME.fullmatch(node.astext())
+            if name and name[1] not in known:
+                yield (
+                    "literals",
+                    f"``{name[0]}`` is no parameter; "
+                    "use a role for other names",
+                )
+        for role, target in self.markup.roles:
+            found = self.look_up(target)
+            if not found:
+                yield "roles", f":{role}:`{target}` does not exist"
+            elif role not in {kind(found), kind(unalias(found))}:
+                yield (
+                    "roles",
+                    f":{role}:`{target}` needs the role :{kind(found)}:",
+                )
+        for node in self.markup.tree.findall(nodes.title_reference):
+            name = node.astext()
+            value = getattr(builtins, name, None)
+            if isinstance(value, type) and issubclass(value, BaseException):
+                yield "builtins", f"`{name}` needs the role :exc:"
+            elif not isinstance(value, type) and name not in CONSTANTS:
+                yield "builtins", f"`{name}` is no builtin constant or type"
+
+    def check_text(self) -> t.Iterator[tuple[str, str]]:
+        """Yield the sections and the constants without markup."""
+        for node in self.markup.tree.findall(nodes.TextElement):
+            if isinstance(
+                node, nodes.title | nodes.term | nodes.paragraph
+            ) and (section := SECTION.match(node.rawsource or node.astext())):
+                yield "sections", f"section '{section[1]}'; use prose or fields"
+            if isinstance(node, CODE):
+                continue
+            for text in node.children:
+                if isinstance(text, nodes.Text):
+                    for name in PLAIN.findall(text.astext()):
+                        yield "constants", f"{name} without backticks"
+
+    def check_fields(self) -> t.Iterator[tuple[str, str]]:
+        """Yield the fields that are forbidden, incomplete or outdated.
+
+        Fields are optional, but then they must cover all parameters in order.
+        """
+        names = [name for name, _, _ in self.markup.fields]
+        for name, arg, text in self.markup.fields:
+            label = f"':{name} {arg}:'" if arg else f"':{name}:'"
+            if name in {"type", "rtype", "ytype"}:
+                yield (
+                    "fields",
+                    f"field {label}; types belong in the annotations",
+                )
+            elif name not in FIELDS:
+                yield (
+                    "fields",
+                    f"unknown field {label}; use {', '.join(FIELDS)}",
+                )
+            elif "param" not in names:
+                yield "fields", f"field {label} without ':param:'; use prose"
+            elif name == "raises" and not is_exception(self.look_up(arg)):
+                yield "fields", f"{label} is no exception"
+            elif arg and name in {"return", "yield"}:
+                yield "fields", f"field {label} takes no argument"
+            if name in FIELDS and (
+                text[:1].islower() or not text.endswith(".")
+            ):
+                yield "fields", f"text of {label} needs a capital and a period"
+        order = [FIELDS.index(name) for name in names if name in FIELDS]
+        if order != sorted(order):
+            yield "fields", f"fields are not in the order {', '.join(FIELDS)}"
+        yield from (
+            ("fields", f"field ':{name}:' is repeated")
+            for name in ("return", "yield")
+            if names.count(name) > 1
+        )
+        raises = [
+            arg for name, arg, _ in self.markup.fields if name == "raises"
+        ]
+        yield from (
+            ("fields", f"field ':raises {arg}:' is repeated")
+            for arg in dict.fromkeys(raises)
+            if raises.count(arg) > 1
+        )
+        yield from self.check_parameters()
+
+    def check_parameters(self) -> t.Iterator[tuple[str, str]]:
+        """Yield the differences between the fields and the signature."""
+        documented = [
+            arg for name, arg, _ in self.markup.fields if name == "param"
+        ]
+        names = parameters(Found(self.node, self.module))
+        in_class = any(isinstance(item, ast.ClassDef) for item in self.scopes)
+        if in_class and names and names[0] in OWNERS:
+            del names[0]
+        if not documented or documented == names:
+            return
+        missing = [name for name in names if name not in documented]
+        unknown = [name for name in documented if name not in names]
+        if missing:
+            yield "parameters", f"missing ':param:' for {', '.join(missing)}"
+        if unknown:
+            yield "parameters", f"':param:' for unknown {', '.join(unknown)}"
+        if not missing and not unknown:
+            yield (
+                "parameters",
+                "':param:' fields are repeated or not in signature order",
+            )
+
+    def check_function(self, node: Function) -> t.Iterator[tuple[str, str]]:
+        """Yield the exceptions and results of ``node`` that don't fit."""
+        if "raises" not in self.ignored:
+            targets = [
+                target for role, target in self.markup.roles if role == "exc"
+            ]
+            targets += [
+                arg for name, arg, _ in self.markup.fields if name == "raises"
+            ]
+            named = {target.split(".")[-1] for target in targets}
+            named |= {class_name(self.look_up(item)) for item in targets}
+            raised = raised_exceptions(node, self.module, self.scopes)
+            for name, real_name in sorted(raised.items()):
+                if not named & {name, real_name}:
+                    yield (
+                        "raises",
+                        f"raises {name}, but :exc:`{name}` is missing",
+                    )
+        yields = any(
+            isinstance(item, ast.Yield | ast.YieldFrom)
+            for item, _ in body_nodes(node)
+        ) or (node.returns and ITERATOR.match(ast.unparse(node.returns)))
+        nothing = node.returns is not None and last_name(node.returns) == "None"
+        if RETURN.search(self.text) and nothing:
+            yield "returns", "documents a return value, but returns nothing"
+        if YIELD.search(self.text) and not yields:
+            yield "yields", "documents yielded values, but yields nothing"
+
+
+# ============================================================================ #
+# Modules
+
+
+def follows_comment(source: str, expr: ast.stmt) -> bool:
+    """Check whether the last line before ``expr`` is a comment."""
+    *before, line = source.split("\n")[: expr.lineno]
+    if not line.lstrip().startswith(tuple("rRuU\"'")):
+        return False  # on the same line as the signature
+    previous = next(filter(str.strip, reversed(before)), "")
+    return previous.lstrip().startswith("#")
+
+
+def check_module(
+    module: Module, ignored: t.Collection[str] = ()
+) -> t.Iterator[tuple[int, str, str]]:
+    """Yield the line, rule and text of each problem in ``module``.
+
+    The rules in ``ignored`` are not checked.
+    """
+    documented = {module.tree: [], **module.scopes}
+    for node, scopes in documented.items():
+        if not isinstance(node, (ast.Module, ast.ClassDef, *FUNCTION)):
+            continue
+        text = ast.get_docstring(node)
+        if not text:
+            continue
+        expr = node.body[0]
+        markup = Markup(text, module.project.config)
+        docstring = Docstring(markup, node, module, scopes, ignored)
+        for rule, problem in docstring.check():
+            yield expr.lineno, rule, problem
+        if (
+            "comments" not in ignored
+            and scopes
+            and follows_comment(module.source, expr)
+        ):
+            yield expr.lineno, "comments", "comment before the docstring"

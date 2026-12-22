@@ -1,0 +1,42 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+/build/
+/build-setup-x64/
+/dist/
+/dist-pkg/
+/sdist/
+/wheels/
+*.egg-info/
+*.egg
+
+# Sphinx documentation
+docs/build/
+
+# Environments
+.venv
+
+# Secrets
+.env
+.env.*
+*.pem
+
+# Temporary dev-stuff
+/dev/temp/
+
+# Ruff cache
+.ruff_cache/
+
+# Test and type-check caches
+.coverage
+.hypothesis/
+.pytest_cache/
+
+# Agent session handoff
+/dev/HANDOFF.md
+
+# Personal Claude overrides
+/.claude/settings.local.json
