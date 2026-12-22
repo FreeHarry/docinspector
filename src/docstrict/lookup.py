@@ -5,7 +5,6 @@ import builtins
 import importlib.util
 import inspect
 import pkgutil
-import re
 import types
 import typing as t
 
@@ -15,6 +14,22 @@ from docstrict.source import (
     Project,
     definitions,
     last_name,
+)
+
+# What the import of a broken or unsuitable package can raise
+IMPORT_ERRORS = (
+    ArithmeticError,
+    AssertionError,
+    AttributeError,
+    ImportError,
+    LookupError,
+    NameError,
+    OSError,
+    RuntimeError,
+    SyntaxError,
+    SystemExit,
+    TypeError,
+    ValueError,
 )
 
 # ============================================================================ #
@@ -46,9 +61,11 @@ def find(name: str, project: Project) -> Found | None:
 
 def find_foreign(name: str) -> Found | None:
     """Import ``name`` from another package, if possible."""
+    if ":" in name:  # has a meaning for 'pkgutil', but not in Python
+        return None
     try:
         return Found(pkgutil.resolve_name(name))
-    except (ImportError, AttributeError, ValueError):
+    except IMPORT_ERRORS:
         return None
 
 
@@ -67,7 +84,7 @@ def member(owner: Found, name: str) -> Found | None:
                 continue
             if found:
                 return found
-        return None
+        return member(Found(object), name)
     if isinstance(value, FUNCTION):
         node = definitions(value).get(name)
         local = isinstance(node, (ast.ClassDef, *FUNCTION))
@@ -185,13 +202,19 @@ def look_up(
 
 def unalias(found: Found) -> Found:
     """Return what an alias like ``E = KeyError`` stands for, else ``found``."""
-    if not isinstance(found.value, ast.AST) or not found.module:
-        origin = t.get_origin(found.value)  # as of 'typing.Iterator'
-        return Found(origin) if isinstance(origin, type) else found
-    value = assigned_value(found.value, found.module)
-    if not isinstance(value, ast.Name | ast.Attribute):
-        return found
-    return look_up(ast.unparse(value), found.module) or found
+    seen = []
+    while isinstance(found.value, ast.AST) and found.module:
+        seen.append(found.value)
+        value = assigned_value(found.value, found.module)
+        if not isinstance(value, ast.Name | ast.Attribute):
+            return found
+        target = look_up(ast.unparse(value), found.module)
+        # Compare identities: '==' of foreign objects can do anything.
+        if not target or any(target.value is value for value in seen):
+            return found
+        found = target
+    origin = t.get_origin(found.value)  # as of 'typing.Iterator'
+    return Found(origin) if isinstance(origin, type) else found
 
 
 def assigned_value(target: object, module: Module) -> ast.expr | None:
@@ -240,8 +263,10 @@ def kind(found: Found) -> str:
     if isinstance(value, ast.ClassDef | type):
         return "exc" if is_exception(found) else "class"
     if isinstance(value, FUNCTION):
+        decorators = map(last_name, value.decorator_list)
         routine = not any(
-            "property" in last_name(item) for item in value.decorator_list
+            "property" in name or name in {"getter", "setter", "deleter"}
+            for name in decorators
         )
     else:
         routine = inspect.isroutine(value)
@@ -263,17 +288,43 @@ def parameters(found: Found) -> list[str]:
         creator = member(found, name)
         if creator and isinstance(creator.value, FUNCTION):
             return parameters(creator)
-    fields = [  # of a dataclass or named tuple
-        item.target.id
-        for cls in reversed(list(lineage(found)))
-        if isinstance(cls.value, ast.ClassDef)
-        for item in cls.value.body
-        if isinstance(item, ast.AnnAssign)
-        and isinstance(item.target, ast.Name)
-        and not re.search(r"ClassVar|KW_ONLY", ast.unparse(item.annotation))
-        and not (
-            isinstance(item.value, ast.Call)
-            and "init=False" in map(ast.unparse, item.value.keywords)
-        )
-    ]
-    return list(dict.fromkeys(fields))
+    fields: dict[str, bool] = {}
+    for cls in reversed(list(lineage(found))):
+        if isinstance(cls.value, ast.ClassDef):
+            fields |= class_fields(cls.value)
+    return sorted(fields, key=fields.__getitem__)  # keyword-only ones last
+
+
+def class_fields(node: ast.ClassDef) -> dict[str, bool]:
+    """Return the fields of a dataclass or named tuple.
+
+    The values tell whether a field is keyword-only.
+    """
+    found = {}
+    keyword_only = "kw_only=True" in options(node)
+    for item in node.body:
+        if not isinstance(item, ast.AnnAssign):
+            continue
+        annotation = ast.unparse(item.annotation)
+        if "KW_ONLY" in annotation:
+            keyword_only = True
+        elif isinstance(item.target, ast.Name) and "ClassVar" not in annotation:
+            own = options(item)
+            if "init=False" not in own:
+                found[item.target.id] = "kw_only=True" in own or (
+                    keyword_only and "kw_only=False" not in own
+                )
+    return found
+
+
+def options(node: ast.ClassDef | ast.AnnAssign) -> set[str]:
+    """Return the keyword arguments of the decorators or the assigned call."""
+    calls = (
+        node.decorator_list if isinstance(node, ast.ClassDef) else [node.value]
+    )
+    return {
+        ast.unparse(keyword)
+        for call in calls
+        if isinstance(call, ast.Call)
+        for keyword in call.keywords
+    }

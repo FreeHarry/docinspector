@@ -1,12 +1,14 @@
 """Command line: parse arguments, run, map results to exit codes."""
 
 import argparse
+import io
 import logging
+import sys
 from pathlib import Path
 
 from docstrict import PKGNAME, VERSION
 from docstrict.config import find_root, read_config
-from docstrict.runner import check_file, find_files
+from docstrict.runner import check_files, find_files
 from docstrict.source import Project
 
 logger = logging.getLogger(__name__)
@@ -91,14 +93,17 @@ def run(paths: list[Path], project: Project) -> int:
     Without ``paths`` the included folders of ``project`` are checked.
     """
     logger.debug("Project: %s, settings: %s", project.root, project.config)
-    included = [project.root / name for name in project.config.include]
+    if isinstance(sys.stdout, io.TextIOWrapper):  # maybe not UTF-8
+        sys.stdout.reconfigure(errors="backslashreplace")
+    root = project.root.relative_to(Path.cwd().resolve(), walk_up=True)
+    included = [root / name for name in project.config.include]
     files = find_files(
         paths or [path for path in included if path.exists()], project
     )
     logger.debug("Files: %d", len(files))
     if not files and not paths:
         logger.warning("No Python files to check; see the setting 'include'.")
-    problems = [item for file in files for item in check_file(file, project)]
+    problems = check_files(files, project)
     for problem in problems:
         print(problem)
     return EXIT_ERROR if problems else EXIT_OK

@@ -26,7 +26,6 @@ from docstrict.source import (
     Documented,
     Function,
     Module,
-    last_name,
 )
 
 CONSTANTS = {"True", "False", "None", "Ellipsis", "NotImplemented"}
@@ -87,9 +86,7 @@ class Docstring:
         first, *rest = name.split(".")
         # Never import a file like 'setup.py' only because it is mentioned.
         if not (
-            first in self.module.names
-            or first in self.module.imports
-            or self.module.project.own_module(first)
+            first in self.module.names or self.module.project.own_module(first)
         ):
             return True
         found = self.look_up(first)
@@ -162,7 +159,7 @@ class Docstring:
                 node, nodes.title | nodes.term | nodes.paragraph
             ) and (section := SECTION.match(node.rawsource or node.astext())):
                 yield "sections", f"section '{section[1]}'; use prose or fields"
-            if isinstance(node, CODE):
+            if isinstance(node, CODE) or "role" in node:
                 continue
             for text in node.children:
                 if isinstance(text, nodes.Text):
@@ -187,6 +184,8 @@ class Docstring:
                     "fields",
                     f"unknown field {label}; use {', '.join(FIELDS)}",
                 )
+            elif name == "param" and not arg:
+                yield "fields", f"field {label} names no parameter"
             elif "param" not in names:
                 yield "fields", f"field {label} without ':param:'; use prose"
             elif name == "raises" and not is_exception(self.look_up(arg)):
@@ -215,7 +214,9 @@ class Docstring:
     def check_parameters(self) -> t.Iterator[tuple[str, str]]:
         """Yield the differences between the fields and the signature."""
         documented = [
-            arg for name, arg, _ in self.markup.fields if name == "param"
+            arg
+            for name, arg, _ in self.markup.fields
+            if name == "param" and arg
         ]
         names = parameters(Found(self.node, self.module))
         in_class = any(isinstance(item, ast.ClassDef) for item in self.scopes)
@@ -253,15 +254,22 @@ class Docstring:
                         "raises",
                         f"raises {name}, but :exc:`{name}` is missing",
                     )
+        result = annotation(node.returns)
         yields = any(
             isinstance(item, ast.Yield | ast.YieldFrom)
             for item, _ in body_nodes(node)
-        ) or (node.returns and ITERATOR.match(ast.unparse(node.returns)))
-        nothing = node.returns is not None and last_name(node.returns) == "None"
-        if RETURN.search(self.text) and nothing:
+        ) or ITERATOR.match(result)
+        if RETURN.search(self.text) and result == "None":
             yield "returns", "documents a return value, but returns nothing"
         if YIELD.search(self.text) and not yields:
             yield "yields", "documents yielded values, but yields nothing"
+
+
+def annotation(node: ast.expr | None) -> str:
+    """Return the annotation ``node`` as text, without quotes around it."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value.strip()
+    return ast.unparse(node) if node else ""
 
 
 # ============================================================================ #

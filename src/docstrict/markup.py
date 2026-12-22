@@ -2,6 +2,7 @@
 
 import contextlib
 import functools
+import re
 import typing as t
 
 from docutils import nodes, utils
@@ -11,6 +12,7 @@ from docutils.statemachine import StringList
 
 from docstrict.config import ROLES, Config
 
+TITLED = re.compile(r".+<([^<>]+)>", re.DOTALL)  # 'title <target>'
 REPORT_LEVEL = 2  # warnings and errors
 DOCUTILS = {
     "_disable_config": True,
@@ -44,7 +46,10 @@ def make_role(
     name: str, rawtext: str, text: str, *_: object, **__: object
 ) -> tuple[list[nodes.Node], list[nodes.Node]]:
     """Return the node for a role, as docutils expects it."""
-    target = "".join(utils.unescape(text).split()).removeprefix("~")
+    text = utils.unescape(text)
+    if titled := TITLED.fullmatch(text):
+        text = titled[1]
+    target = "".join(text.split()).removeprefix("~")
     return [nodes.inline(rawtext, target, role=name)], []
 
 
@@ -94,19 +99,19 @@ class ExtraDirective(Directive):
 @contextlib.contextmanager
 def extras(config: Config) -> t.Generator[None]:
     """Make docutils accept the extra roles and directives for a while."""
-    extra_roles = [name.lower() for name in config.extra_roles]
-    extra_directives = [name.lower() for name in config.extra_directives]
-    for name in extra_roles:
-        roles.register_local_role(name, make_extra_role)
-    for name in extra_directives:
-        directives.register_directive(name, ExtraDirective)
+    # docutils offers no way to unregister them, or roles that a text defines.
+    registries = roles._roles, directives._directives
+    saved = [registry.copy() for registry in registries]
+    for name in config.extra_roles:
+        roles.register_local_role(name.lower(), make_extra_role)
+    for name in config.extra_directives:
+        directives.register_directive(name.lower(), ExtraDirective)
     try:
         yield
-    finally:  # docutils offers no way to unregister them
-        for name in extra_roles:
-            roles._roles.pop(name, None)
-        for name in extra_directives:
-            directives._directives.pop(name, None)
+    finally:
+        for registry, before in zip(registries, saved, strict=True):
+            registry.clear()
+            registry.update(before)
 
 
 # ============================================================================ #

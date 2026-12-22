@@ -2,6 +2,7 @@
 
 import ast
 import functools
+import importlib.util
 import typing as t
 from pathlib import Path, PurePath
 
@@ -68,7 +69,8 @@ def last_name(node: ast.expr) -> str:
 class Module:
     """An own module with the names it defines.
 
-    Raise :exc:`SyntaxError` if the file is no valid Python in UTF-8.
+    A folder at ``path`` is a namespace package, which defines nothing. Raise
+    :exc:`SyntaxError` if the file is no valid Python in UTF-8.
     """
 
     def __init__(self, path: Path, name: str, project: "Project") -> None:
@@ -79,7 +81,7 @@ class Module:
         )
         self.pending: set[object] = set()  # names and classes in progress
         try:
-            source = path.read_text(encoding="utf-8")
+            source = "" if path.is_dir() else path.read_text(encoding="utf-8")
         except UnicodeDecodeError as err:
             line = err.object.count(b"\n", 0, err.start) + 1
             place = (str(path), line, None, None)
@@ -163,7 +165,19 @@ class Project:
             for file in (path / "__init__.py", path.with_suffix(".py")):
                 if file.is_file():
                     return Module(file, name, self)
+        for base in self.source_roots:
+            path = base.joinpath(*parts)
+            if any(path.rglob("*.py")) and self.__is_namespace(name):
+                return Module(path, name, self)
         return None
+
+    def __is_namespace(self, name: str) -> bool:
+        """Check whether no regular package hides the own folder ``name``."""
+        parent = name.rpartition(".")[0]
+        if parent:
+            return self.own_module(parent) is not None
+        spec = importlib.util.find_spec(name)
+        return spec is None or spec.origin is None
 
     # ========== #
 

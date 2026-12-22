@@ -104,6 +104,12 @@ def test_invalid_toml_names_the_file(tmp_path: Path) -> None:
         read_config(tmp_path)
 
 
+def test_tool_must_be_a_table(tmp_path: Path) -> None:
+    (tmp_path / "pyproject.toml").write_text("tool = 1\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="'tool' must be a table"):
+        read_config(tmp_path)
+
+
 def test_root_is_the_nearest_project(tmp_path: Path) -> None:
     folder = tmp_path / "a" / "b"
     folder.mkdir(parents=True)

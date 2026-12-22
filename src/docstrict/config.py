@@ -107,7 +107,10 @@ def read_config(root: Path) -> Config:
         return Config()
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
-        return parse_config(data.get("tool", {}).get(TABLE, {}))
+        tool = data.get("tool", {})
+        if not isinstance(tool, dict):
+            raise ValueError("'tool' must be a table")
+        return parse_config(tool.get(TABLE, {}))
     except ValueError as err:
         raise ValueError(f"{path}: {err}") from err
 

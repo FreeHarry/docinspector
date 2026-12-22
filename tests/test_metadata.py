@@ -28,6 +28,8 @@ def test_read_version_prefers_pyproject(tmp_path: Path) -> None:
 
 def test_read_version_falls_back_to_metadata(tmp_path: Path) -> None:
     assert read_version(tmp_path) == VERSION
+    (tmp_path / "pyproject.toml").write_text("[project]\n", encoding="utf-8")
+    assert read_version(tmp_path) == VERSION
 
 
 def test_read_version_without_any_source(

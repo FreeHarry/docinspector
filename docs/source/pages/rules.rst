@@ -85,7 +85,8 @@ roles
 =====
 
 A role whose target is missing or needs another role. The roles are ``attr``,
-``class``, ``data``, ``exc``, ``func``, ``meth`` and ``mod``.
+``class``, ``data``, ``exc``, ``func``, ``meth`` and ``mod``. In
+``:func:`title <load>```, only the target ``load`` is checked.
 
 .. code-block:: python
    :caption: Bad
@@ -225,7 +226,8 @@ raises
 ======
 
 An exception that the function raises itself and lets through, but doesn't
-name. ``NotImplementedError`` is exempt.
+name. ``NotImplementedError`` is exempt. Exceptions in variables and attributes,
+as in ``raise self.error``, are not recognised.
 
 .. code-block:: python
    :caption: Bad

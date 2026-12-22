@@ -44,7 +44,8 @@ def is_generated(path: Path, project: Project) -> bool:
 
     The markers are a setting of ``project``; their case doesn't matter.
     """
-    text = path.read_text(encoding="utf-8", errors="replace").casefold()
+    # A byte order mark would hide the first comment.
+    text = path.read_text(encoding="utf-8-sig", errors="replace").casefold()
     comments = itertools.takewhile(
         lambda line: line.startswith("#") or not line.strip(),
         text.splitlines(),
@@ -87,8 +88,15 @@ def check_file(path: Path, project: Project) -> list[Problem]:
 
 def check_paths(paths: t.Iterable[Path], project: Project) -> list[Problem]:
     """Return the problems in all files and folders in ``paths``."""
-    return [
-        problem
-        for file in find_files(paths, project)
+    return check_files(find_files(paths, project), project)
+
+
+def check_files(files: t.Sequence[Path], project: Project) -> list[Problem]:
+    """Return the problems in exactly these ``files``, each one once."""
+    given = {file.resolve(): file for file in files}
+    problems = (
+        problem._replace(path=given.get(problem.path.resolve(), problem.path))
+        for file in files
         for problem in check_file(file, project)
-    ]
+    )
+    return list(dict.fromkeys(problems))  # several can import a broken one

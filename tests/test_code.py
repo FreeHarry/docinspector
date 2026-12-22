@@ -29,6 +29,12 @@ from tests.factory import in_function, problems
         "def f(a):\n    raise KeyError('x').with_traceback(a)",
         "def f(a):\n    raise a or KeyError",
         "def f(a):\n    raise KeyError.create(a)",
+        "def f(a):\n    raise builtins.KeyError",
+        "def f(a):\n    with a, a.open(KeyError):\n        raise KeyError",
+        "def f():\n    try:\n        raise KeyError\n"
+        "    except Gone:\n        pass",
+        "def f():\n    try:\n        raise OSError\n"
+        "    except OSError:\n        raise KeyError",
     ],
 )
 def test_raised_exception_must_be_named(tmp_path: Path, body: str) -> None:
@@ -43,6 +49,8 @@ def test_raised_exception_must_be_named(tmp_path: Path, body: str) -> None:
     [
         "def f():\n    raise NotImplementedError",
         "def f(err):\n    raise err",
+        "def f(a):\n    try:\n        raise KeyError\n"
+        "    except KeyError as err:\n        raise a from err",
         "def f():\n    try:\n        raise KeyError\n"
         "    except (OSError, LookupError):\n        pass",
         "def f():\n    try:\n        raise KeyError\n    except:\n        pass",
@@ -121,6 +129,36 @@ def test_renamed_exceptions_are_raised(
     assert len(problems(tmp_path, source)) == count
 
 
+@pytest.mark.parametrize("name", ["E", "F"])
+def test_own_exception_with_alias(tmp_path: Path, name: str) -> None:
+    source = (
+        "x = 1\ny: int = 1\n\n\nclass E(Exception): ...\n\n\nF = E\n\n\n"
+        f'def f():\n    """Raise :exc:`{name}`."""\n    raise F\n'
+    )
+    assert problems(tmp_path, source) == []
+
+
+def test_own_exception_is_caught_by_its_alias(tmp_path: Path) -> None:
+    source = (
+        "class E(Exception): ...\n\n\nF = E\n\n\ndef f():\n"
+        '    """S."""\n    try:\n        raise E\n    except F:\n        pass\n'
+    )
+    assert problems(tmp_path, source) == []
+
+
+def test_only_the_role_exc_names_an_exception(tmp_path: Path) -> None:
+    body = "def f():\n    raise KeyError"
+    found = in_function(tmp_path, "Raise :class:`KeyError`.", body)
+    assert "raises KeyError, but :exc:`KeyError` is missing" in found
+
+
+def test_aliases_of_aliases_are_followed(tmp_path: Path) -> None:
+    source = 'A = KeyError\nB = A\n\n\ndef f():\n    """S."""\n    raise B\n'
+    assert problems(tmp_path, source) == ["raises B, but :exc:`B` is missing"]
+    source = source.replace("KeyError", "B")
+    assert problems(tmp_path, source) == []
+
+
 def test_local_exception_must_be_named(tmp_path: Path) -> None:
     body = "def f():\n    class E(Exception): ...\n    raise E"
     assert len(in_function(tmp_path, "Do it.", body)) == 1
@@ -146,6 +184,8 @@ def test_unknown_base_does_not_hide_the_others(tmp_path: Path) -> None:
         ("Do it. Return early if done.", "def f() -> None:\n    pass", 0),
         ("Yield it.", "def f() -> t.Iterator[int]: # x\n    ...", 0),
         ("Yield it.", "def f() -> list[Iterator]: # x\n    ...", 1),
+        ("Yield it.", "def f() -> 'Iterator[int]':\n    ...", 0),
+        ("Return it.", "def f() -> 'None':\n    pass", 1),
         ("Yield it.", "def f():\n    return 1", 1),
         ("Yield it.", "def f():\n    yield 1", 0),
         ("Yield it.", "def f():\n    def g():\n        yield 1", 1),
