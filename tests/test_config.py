@@ -9,7 +9,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from docstrict.config import (
+from docinspector.config import (
     RULES,
     Config,
     find_root,
@@ -51,7 +51,7 @@ def test_defaults_without_file_or_table(tmp_path: Path) -> None:
 def test_all_settings_are_read(tmp_path: Path) -> None:
     (tmp_path / "pyproject.toml").write_text(
         """
-[tool.docstrict]
+[tool.docinspector]
 include = ["app"]
 exclude = ["app/x"]
 generated-markers = ["made by"]
@@ -78,7 +78,7 @@ extra-directives = ["versionadded"]
 @pytest.mark.parametrize(
     ("table", "problem"),
     [
-        ([], "'tool.docstrict' must be a table"),
+        ([], "'tool.docinspector' must be a table"),
         ({"excludes": []}, "unknown key 'excludes'"),
         ({"source_roots": []}, "unknown key 'source_roots'"),
         ({"exclude": "a"}, "'exclude' must be a list"),
@@ -215,7 +215,7 @@ def test_content_of_extra_directives_is_checked(
 def test_documented_defaults_are_complete() -> None:
     text = (PAGES / "settings.rst").read_text(encoding="utf-8")
     block = text.split(".. code-block:: toml\n")[1].split("\n\n")[0]
-    table = tomllib.loads(textwrap.dedent(block))["tool"]["docstrict"]
+    table = tomllib.loads(textwrap.dedent(block))["tool"]["docinspector"]
     names = [name.replace("_", "-") for name in Config.__dataclass_fields__]
     assert list(table) == names
     assert parse_config(table) == Config()

@@ -8,7 +8,7 @@ import pkgutil
 import types
 import typing as t
 
-from docstrict.source import (
+from docinspector.source import (
     FUNCTION,
     Module,
     Project,

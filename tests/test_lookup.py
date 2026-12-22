@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from docstrict.lookup import look_up
+from docinspector.lookup import look_up
 from tests.factory import check, make_project, problems
 
 

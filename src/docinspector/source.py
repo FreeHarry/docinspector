@@ -6,7 +6,7 @@ import importlib.util
 import typing as t
 from pathlib import Path, PurePath
 
-from docstrict.config import Config
+from docinspector.config import Config
 
 type Function = ast.FunctionDef | ast.AsyncFunctionDef
 type Documented = ast.Module | ast.ClassDef | Function

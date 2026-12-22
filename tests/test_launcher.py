@@ -10,9 +10,9 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-import docstrict
-from docstrict import VERSION, launcher
-from docstrict.source import Project
+import docinspector
+from docinspector import VERSION, launcher
+from docinspector.source import Project
 
 
 @pytest.fixture
@@ -104,7 +104,7 @@ def test_wrong_setting_is_a_usage_error(
     root: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     (root / "pyproject.toml").write_text(
-        "[tool.docstrict]\nx = 1\n", encoding="utf-8"
+        "[tool.docinspector]\nx = 1\n", encoding="utf-8"
     )
     with pytest.raises(SystemExit) as err:
         launcher.launch([])
@@ -135,7 +135,8 @@ def test_parser_never_crashes(argv: list[str]) -> None:
 
 
 @pytest.mark.parametrize(
-    "target", [["-m", "docstrict"], [str(Path(docstrict.__file__).parent)]]
+    "target",
+    [["-m", "docinspector"], [str(Path(docinspector.__file__).parent)]],
 )
 def test_smoke_version(target: list[str]) -> None:
     result = subprocess.run(

@@ -5,8 +5,8 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
-- Command `docstrict` checks docstrings against the code and markup rules.
-- Settings in `[tool.docstrict]`: files, ignored rules, extra Sphinx markup.
+- Command `docinspector` checks docstrings against the code and markup rules.
+- Settings in `[tool.docinspector]`: files, ignored rules, extra Sphinx markup.
 - Documentation in `docs/`: usage, settings, docstring style, rules and API.
 
 ---

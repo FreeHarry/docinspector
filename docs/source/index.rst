@@ -1,8 +1,8 @@
-*********
-docstrict
-*********
+************
+docinspector
+************
 
-``docstrict`` checks that Python docstrings match the code and strict markup
+``docinspector`` checks that Python docstrings match the code and strict markup
 rules. It is made for prose docstrings in reStructuredText with the roles and
 fields of Sphinx.
 
@@ -17,12 +17,12 @@ fields of Sphinx.
 
 .. important::
 
-   ``docstrict`` supports only the Sphinx style. Support for other styles, such as
-   Google or NumPy, is currently not planned; their sections are reported as
-   problems.
+   ``docinspector`` supports only the Sphinx style. Support for other styles,
+   such as Google or NumPy, is currently not planned; their sections are
+   reported as problems.
 
-``docstrict`` is most useful together with AI coding agents: it reports at once
-when their docstrings don't fit the code, while a few lines in their
+``docinspector`` is most useful together with AI coding agents: it reports at
+once when their docstrings don't fit the code, while a few lines in their
 instructions cover what no tool can check. See `style-rules`.
 
 Start with the `pages/installation`, then read `pages/style`.

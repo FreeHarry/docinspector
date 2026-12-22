@@ -1,4 +1,4 @@
-"""Settings in the table 'tool.docstrict' of 'pyproject.toml'."""
+"""Settings in the table 'tool.docinspector' of 'pyproject.toml'."""
 
 import dataclasses
 import tomllib
@@ -6,7 +6,7 @@ import typing as t
 from pathlib import Path, PurePath
 
 PYPROJECT = "pyproject.toml"
-TABLE = "docstrict"
+TABLE = "docinspector"
 ROLES = ("attr", "class", "data", "exc", "func", "meth", "mod")
 RULES = {
     "syntax": "invalid reStructuredText; hides the other problems",

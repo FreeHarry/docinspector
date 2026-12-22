@@ -7,9 +7,9 @@ Command line
 
 .. code-block:: text
 
-   docstrict [-h] [--version] [-v] [PATH ...]
+   docinspector [-h] [--version] [-v] [PATH ...]
 
-.. program:: docstrict
+.. program:: docinspector
 
 .. option:: PATH
 
@@ -60,22 +60,22 @@ Run it from the project root, next to the other linters:
 .. code-block:: bash
 
    uv run ruff check
-   uv run docstrict
+   uv run docinspector
 
 Edit hooks can pass any single file: `exclude` applies to given paths, too.
 
 .. code-block:: bash
 
-   uv run docstrict src/app/core.py
+   uv run docinspector src/app/core.py
 
 .. _style-rules:
 
 Style rules for authors
 =======================
 
-``docstrict`` can't judge whether a text is useful or too long. Put these rules
-into the style guide of your project, or into the instructions of an AI coding
-agent:
+``docinspector`` can't judge whether a text is useful or too long. Put these
+rules into the style guide of your project, or into the instructions of an AI
+coding agent:
 
 .. literalinclude:: ../../../dev/STYLE.md
    :language: markdown

@@ -4,7 +4,7 @@ import importlib.metadata
 import tomllib
 from pathlib import Path
 
-PKGNAME = "docstrict"
+PKGNAME = "docinspector"
 PROJDIR = Path(__file__).resolve().parent.parent.parent
 
 # ============================================================================ #

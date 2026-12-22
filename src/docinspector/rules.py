@@ -8,7 +8,7 @@ import typing as t
 
 from docutils import nodes
 
-from docstrict.lookup import (
+from docinspector.lookup import (
     Found,
     class_name,
     is_exception,
@@ -18,9 +18,9 @@ from docstrict.lookup import (
     parameters,
     unalias,
 )
-from docstrict.markup import CODE, Markup
-from docstrict.raising import body_nodes, raised_exceptions
-from docstrict.source import (
+from docinspector.markup import CODE, Markup
+from docinspector.raising import body_nodes, raised_exceptions
+from docinspector.source import (
     FUNCTION,
     OWNERS,
     Documented,

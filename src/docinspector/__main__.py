@@ -2,19 +2,19 @@
 
 ..  code-block:: shell
 
-    $ python -m docstrict
-    $ python ./src/docstrict
+    $ python -m docinspector
+    $ python ./src/docinspector
 """
 
 import sys
 from pathlib import Path
 
-# Make `python ./src/docstrict` work like `python -m docstrict`.
+# Make `python ./src/docinspector` work like `python -m docinspector`.
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 # Import only after `sys.path` is set.
-from docstrict.launcher import launch
+from docinspector.launcher import launch
 
 if __name__ == "__main__":
     sys.exit(launch())

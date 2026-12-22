@@ -7,7 +7,7 @@ from typing import Never
 
 import pytest
 
-from docstrict import PKGNAME, VERSION, read_version
+from docinspector import PKGNAME, VERSION, read_version
 
 PYPROJECT = Path(__file__).resolve().parent.parent / "pyproject.toml"
 

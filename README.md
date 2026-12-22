@@ -1,4 +1,4 @@
-# docstrict
+# docinspector
 
 Checks that Python docstrings match the code and strict markup rules. Made
 for prose docstrings in reStructuredText with the roles and fields of Sphinx.
@@ -19,21 +19,21 @@ Add it to the dev dependencies of the project to check:
 
 ```toml
 [dependency-groups]
-lint = ["docstrict"]
+lint = ["docinspector"]
 
 [tool.uv.sources]
-docstrict = {path = "../docstrict", editable = true}
+docinspector = {path = "../docinspector", editable = true}
 ```
 
 Don't use `uv tool` or `uvx`: to verify roles like ``:class:`wx.Frame` ``,
-docstrict needs the installed dependencies of your project, so it must run in
+docinspector needs the installed dependencies of your project, so it must run in
 the same environment. Of your own code it only reads the source, without
 running it.
 
 ## Usage
 
 ```bash
-uv run docstrict [-h] [--version] [-v] [PATH ...]
+uv run docinspector [-h] [--version] [-v] [PATH ...]
 ```
 
 Without `PATH` it checks the folders in `include`. The project is the nearest
@@ -50,7 +50,7 @@ src/app/core.py:12: [raises] raises KeyError, but :exc:`KeyError` is missing
 |---|---|
 | [Installation](docs/source/pages/installation.rst) | Set up as dev dependency |
 | [Usage](docs/source/pages/usage.rst) | Command line, exit codes, quality gate |
-| [Settings](docs/source/pages/settings.rst) | `[tool.docstrict]` in `pyproject.toml` |
+| [Settings](docs/source/pages/settings.rst) | `[tool.docinspector]` in `pyproject.toml` |
 | [How to write docstrings](docs/source/pages/style.rst) | The style in full |
 | [Rules](docs/source/pages/rules.rst) | Each check with a bad and a good example |
 | [API reference](docs/source/pages/api.rst) | Use as a library |

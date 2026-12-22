@@ -26,7 +26,7 @@ Rules ruff and ty cannot enforce. Line length 80 (ruff).
 
 ## Docstrings
 
-`docstrict` checks markup, names, fields and exceptions in the gate.
+`docinspector` checks markup, names, fields and exceptions in the gate.
 
 1. Write reStructuredText prose with Sphinx's Python roles; no sections.
 2. Describe what callers need: purpose, effects, constraints, units; never

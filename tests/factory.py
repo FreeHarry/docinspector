@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from docstrict.config import Config
-from docstrict.runner import Problem, check_file
-from docstrict.source import Project
+from docinspector.config import Config
+from docinspector.runner import Problem, check_file
+from docinspector.source import Project
 
 FILES = {
     "src/sample/__init__.py": "",

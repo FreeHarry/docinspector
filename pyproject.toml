@@ -3,7 +3,7 @@ build-backend = "setuptools.build_meta"
 requires = ["setuptools"]
 
 [project]
-name = "docstrict"
+name = "docinspector"
 version = "0.1.0"
 description = "Check that docstrings match the code and strict markup rules."
 authors = [{name = "Harald Hanöfner"}]
@@ -27,7 +27,7 @@ readme = "README.md"
 requires-python = ">=3.13.4"
 
 [project.scripts]
-docstrict = "docstrict.__main__:launch"
+docinspector = "docinspector.__main__:launch"
 
 [dependency-groups]
 dev = [
@@ -85,7 +85,7 @@ testpaths = ["tests"]
 [tool.coverage.run]
 branch = true
 patch = ["subprocess"]
-source = ["docstrict"]
+source = ["docinspector"]
 
 [tool.coverage.report]
 fail_under = 85

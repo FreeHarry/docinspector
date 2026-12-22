@@ -17,7 +17,7 @@ def steps(fix: bool) -> list[list[str]]:
     return [
         ["ruff", "format"] if fix else ["ruff", "format", "--check"],
         ["ruff", "check", "--fix"] if fix else ["ruff", "check"],
-        ["docstrict"],
+        ["docinspector"],
         ["ty", "check"],
         ["uv", "run", "pytest", "--cov"],
     ]

@@ -10,7 +10,7 @@ from docutils.core import publish_doctree
 from docutils.parsers.rst import Directive, directives, roles
 from docutils.statemachine import StringList
 
-from docstrict.config import ROLES, Config
+from docinspector.config import ROLES, Config
 
 TITLED = re.compile(r".+<([^<>]+)>", re.DOTALL)  # 'title <target>'
 REPORT_LEVEL = 2  # warnings and errors

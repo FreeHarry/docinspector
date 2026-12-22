@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from docstrict.config import Config
-from docstrict.runner import UNREADABLE, check_file, check_paths, find_files
-from docstrict.source import Project
+from docinspector.config import Config
+from docinspector.runner import UNREADABLE, check_file, check_paths, find_files
+from docinspector.source import Project
 from tests.factory import check, make_project, problems
 
 BAD = '"""Return None."""\n'

@@ -2,7 +2,7 @@
 
 import importlib.metadata
 
-from docstrict import PKGNAME, VERSION
+from docinspector import PKGNAME, VERSION
 
 # ============================================================================ #
 # Project
@@ -33,7 +33,7 @@ pygments_dark_style = "monokai"
 
 html_theme = "furo"
 html_title = f"{PKGNAME} {VERSION}"
-html_logo = html_favicon = "static/docstrict-logo.svg"
+html_logo = html_favicon = "static/docinspector-logo.svg"
 html_static_path = ["static"]
 html_css_files = ["furo-custom.css"]
 

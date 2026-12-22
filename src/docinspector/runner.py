@@ -4,8 +4,8 @@ import itertools
 import typing as t
 from pathlib import Path
 
-from docstrict.rules import check_module
-from docstrict.source import Module, Project
+from docinspector.rules import check_module
+from docinspector.source import Module, Project
 
 UNREADABLE = "file"
 
@@ -61,7 +61,7 @@ def is_generated(path: Path, project: Project) -> bool:
 class Problem(t.NamedTuple):
     """A problem in the file ``path``.
 
-    ``rule`` is a key of :data:`docstrict.config.RULES`, or
+    ``rule`` is a key of :data:`docinspector.config.RULES`, or
     :data:`UNREADABLE` for files that are no valid Python.
     """
 

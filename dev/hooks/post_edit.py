@@ -18,7 +18,7 @@ if not path.endswith((".py", ".pyi")):
 subprocess.run(["ruff", "format", "--quiet", path], check=False)
 commands = [["ruff", "check", "--fix", "--quiet", path]]
 if Path(path).resolve().is_relative_to(ROOT):
-    commands.append(["docstrict", path])
+    commands.append(["docinspector", path])
 results = [
     subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=False)
     for cmd in commands

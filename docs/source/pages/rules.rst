@@ -324,7 +324,7 @@ There are three ways around it:
 
   .. code-block:: toml
 
-     [tool.docstrict]
+     [tool.docinspector]
      extra-roles = ["py:class"]
 
   .. code-block:: python
@@ -338,6 +338,6 @@ There are three ways around it:
 
   .. code-block:: toml
 
-     [tool.docstrict.per-file-ignores]
+     [tool.docinspector.per-file-ignores]
      "tests/**" = ["raises"]
      "src/app/registry.py" = ["roles"]

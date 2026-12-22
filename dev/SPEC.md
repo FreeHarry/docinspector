@@ -14,7 +14,7 @@ Each module imports only from those above it.
 
 | Module | Role |
 |---|---|
-| `config` | Settings from `[tool.docstrict]`, rule names, project root |
+| `config` | Settings from `[tool.docinspector]`, rule names, project root |
 | `source` | `Project`, parsed own `Module`s and their definitions |
 | `lookup` | What a name stands for, its role and parameters |
 | `raising` | Exceptions that a function raises itself and lets through |

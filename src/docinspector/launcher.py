@@ -6,10 +6,10 @@ import logging
 import sys
 from pathlib import Path
 
-from docstrict import PKGNAME, VERSION
-from docstrict.config import find_root, read_config
-from docstrict.runner import check_files, find_files
-from docstrict.source import Project
+from docinspector import PKGNAME, VERSION
+from docinspector.config import find_root, read_config
+from docinspector.runner import check_files, find_files
+from docinspector.source import Project
 
 logger = logging.getLogger(__name__)
 

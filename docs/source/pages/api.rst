@@ -2,41 +2,41 @@
 API reference
 *************
 
-``docstrict`` can be used as a library, too:
+``docinspector`` can be used as a library, too:
 
 .. code-block:: python
 
    from pathlib import Path
 
-   from docstrict.config import read_config
-   from docstrict.runner import check_paths
-   from docstrict.source import Project
+   from docinspector.config import read_config
+   from docinspector.runner import check_paths
+   from docinspector.source import Project
 
    root = Path("path/to/project")
    problems = check_paths([root / "src"], Project(root, read_config(root)))
 
 .. default-role:: py:obj
 
-docstrict.config
-================
+docinspector.config
+===================
 
-.. automodule:: docstrict.config
+.. automodule:: docinspector.config
    :members:
 
 .. py:data:: RULES
 
    Name and short description of each rule.
 
-docstrict.source
-================
+docinspector.source
+===================
 
-.. automodule:: docstrict.source
+.. automodule:: docinspector.source
    :members:
 
-docstrict.runner
-================
+docinspector.runner
+===================
 
-.. automodule:: docstrict.runner
+.. automodule:: docinspector.runner
    :members:
 
 .. py:data:: UNREADABLE

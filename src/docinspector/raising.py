@@ -3,14 +3,14 @@
 import ast
 import typing as t
 
-from docstrict.lookup import (
+from docinspector.lookup import (
     ancestors,
     assigned_value,
     class_name,
     is_exception,
     look_up,
 )
-from docstrict.source import FUNCTION, Function, Module, last_name
+from docinspector.source import FUNCTION, Function, Module, last_name
 
 type Handler = tuple[ast.expr | None, ast.ExceptHandler | None]
 type Guards = tuple[list[Handler], ...]
