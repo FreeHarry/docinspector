@@ -16,22 +16,6 @@ from docinspector.source import (
     last_name,
 )
 
-# What the import of a broken or unsuitable package can raise
-IMPORT_ERRORS = (
-    ArithmeticError,
-    AssertionError,
-    AttributeError,
-    ImportError,
-    LookupError,
-    NameError,
-    OSError,
-    RuntimeError,
-    SyntaxError,
-    SystemExit,
-    TypeError,
-    ValueError,
-)
-
 # ============================================================================ #
 # Looking up names
 
@@ -65,7 +49,8 @@ def find_foreign(name: str) -> Found | None:
         return None
     try:
         return Found(pkgutil.resolve_name(name))
-    except IMPORT_ERRORS:
+    # A foreign package can raise anything when it is imported.
+    except (Exception, SystemExit):  # noqa: BLE001
         return None
 
 

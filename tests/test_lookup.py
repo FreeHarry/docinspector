@@ -202,7 +202,13 @@ def test_folder_does_not_hide_an_installed_package(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "code", ["raise RuntimeError", "raise SystemExit", "def f(:"]
+    "code",
+    [
+        "raise RuntimeError",
+        "raise SystemExit",
+        "class Odd(Exception): ...\nraise Odd",
+        "def f(:",
+    ],
 )
 def test_broken_foreign_module_does_not_exist(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, code: str
