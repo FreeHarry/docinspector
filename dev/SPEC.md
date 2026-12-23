@@ -38,3 +38,4 @@ Each module imports only from those above it.
 - `docs/` holds the docstring rules in full, `STYLE.md` only unchecked ones.
 - Double backticks are for parameters, `:code:` is the way out for other words.
 - Generated files are recognised by markers in their header, not by paths.
+- The website is published per release, so that it matches PyPI.

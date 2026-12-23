@@ -31,7 +31,7 @@ docinspector = "docinspector.__main__:launch"
 
 [project.urls]
 Repository = "https://github.com/FreeHarry/docinspector"
-Documentation = "https://github.com/FreeHarry/docinspector/tree/main/docs/source/pages"
+Documentation = "https://freeharry.github.io/docinspector/"
 Changelog = "https://github.com/FreeHarry/docinspector/blob/main/CHANGELOG.md"
 Issues = "https://github.com/FreeHarry/docinspector/issues"
 

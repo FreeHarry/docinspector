@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- Documentation as a website on GitHub Pages.
+
 ## [0.1.0] - 2026-12-22
 
 ### Added

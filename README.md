@@ -82,12 +82,12 @@ See [CHANGELOG.md][changelog].
 [MIT][licence] © Harald Hanöfner
 
 <!-- Absolute, as PyPI can't resolve relative links -->
-[installation]: https://github.com/FreeHarry/docinspector/blob/main/docs/source/pages/installation.rst
-[usage]: https://github.com/FreeHarry/docinspector/blob/main/docs/source/pages/usage.rst
-[settings]: https://github.com/FreeHarry/docinspector/blob/main/docs/source/pages/settings.rst
-[docstrings]: https://github.com/FreeHarry/docinspector/blob/main/docs/source/pages/style.rst
-[rules]: https://github.com/FreeHarry/docinspector/blob/main/docs/source/pages/rules.rst
-[api]: https://github.com/FreeHarry/docinspector/blob/main/docs/source/pages/api.rst
+[installation]: https://freeharry.github.io/docinspector/pages/installation.html
+[usage]: https://freeharry.github.io/docinspector/pages/usage.html
+[settings]: https://freeharry.github.io/docinspector/pages/settings.html
+[docstrings]: https://freeharry.github.io/docinspector/pages/style.html
+[rules]: https://freeharry.github.io/docinspector/pages/rules.html
+[api]: https://freeharry.github.io/docinspector/pages/api.html
 [style]: https://github.com/FreeHarry/docinspector/blob/main/dev/STYLE.md
 [spec]: https://github.com/FreeHarry/docinspector/blob/main/dev/SPEC.md
 [changelog]: https://github.com/FreeHarry/docinspector/blob/main/CHANGELOG.md
