@@ -4,8 +4,7 @@ How to write docstrings
 
 These are the rules in full. ``docinspector`` checks what can be derived from
 the code; the linked `rules <rules>` name the check. Layout and wording of the
-summary are left to the ``D`` rules of `ruff
-<https://docs.astral.sh/ruff/rules/#pydocstyle-d>`_. The rest is up to you.
+summary are left to `ruff <ruff-rules>`. The rest is up to you.
 
 Content
 =======

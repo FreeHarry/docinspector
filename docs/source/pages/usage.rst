@@ -68,6 +68,38 @@ Edit hooks can pass any single file: `exclude` applies to given paths, too.
 
    uv run docinspector src/app/core.py
 
+.. _ruff-rules:
+
+Recommended ruff rules
+======================
+
+``docinspector`` doesn't check the layout and wording of the summary. These
+`rules of ruff <https://docs.astral.sh/ruff/rules/#pydocstyle-d>`_ do, and fit
+the `docstring style <style>`:
+
+.. code-block:: toml
+
+   [tool.ruff.lint]
+   extend-select = [
+       "D200",  # one line if it fits
+       "D202",  # no blank line after the docstring of a function
+       "D205",  # blank line after the summary
+       "D209",  # closing quotes of multi-line docstrings on their own line
+       "D212",  # summary right after the opening quotes
+       "D300",  # triple double quotes
+       "D301",  # raw string if there are backslashes
+       "D400",  # summary ends with a period
+       "D401",  # summary in the imperative mood
+       "D402",  # no signature in the summary
+       "D403",  # summary starts with a capital
+       "D404",  # summary doesn't start with "This"
+       "D419",  # no empty docstrings
+   ]
+
+- Add ``D1`` to require docstrings; ``docinspector`` checks only existing ones.
+- Leave out ``DOC``: it expects sections, which `rule-sections` forbids.
+- Run ``ruff format``, too: it fixes indentation and surrounding whitespace.
+
 .. _style-rules:
 
 Style rules for authors
