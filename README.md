@@ -1,5 +1,7 @@
 # docinspector
 
+[![PyPI](https://img.shields.io/pypi/v/docinspector)](https://pypi.org/project/docinspector/)
+
 Checks that Python docstrings match the code and strict markup rules. Made
 for prose docstrings in reStructuredText with the roles and fields of Sphinx.
 

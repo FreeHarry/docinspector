@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- Links to PyPI in the README and in GitHub deployments.
+
 ## [0.1.2] - 2026-12-23
 
 ### Added
