@@ -8,6 +8,8 @@ exclude CLAUDE.md TODO.md
 
 graft docs
 graft tests
+# Needs dev/, which is not packaged
+exclude tests/test_release_notes.py
 
 prune dev
 prune docs/build

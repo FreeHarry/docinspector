@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 - Recommended ruff rules in the documentation.
+- GitHub releases with the changelog section of each version.
 
 ## [0.1.1] - 2026-12-23
 
