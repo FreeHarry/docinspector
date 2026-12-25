@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
 ### Added
 - Links to PyPI in the README and in GitHub deployments.
 - Rule `constructors` reports missing docstrings of a class or `__init__`.
