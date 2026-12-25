@@ -19,7 +19,7 @@ Each module imports only from those above it.
 | `lookup` | What a name stands for, its role and parameters |
 | `raising` | Exceptions that a function raises itself and lets through |
 | `markup` | docutils: roles, directives, parsed docstring and fields |
-| `rules` | The checks of a docstring and a module |
+| `rules` | The checks of a docstring, a constructor and a module |
 | `runner` | Files to check, `Problem`s |
 | `launcher` | Command line and exit codes |
 
@@ -37,5 +37,6 @@ Each module imports only from those above it.
 - `exclude` applies to given paths, too, so hooks can pass any file.
 - `docs/` holds the docstring rules in full, `STYLE.md` only unchecked ones.
 - Double backticks are for parameters, `:code:` is the way out for other words.
+- Class and constructor docstrings are separate, as Sphinx can show both.
 - Generated files are recognised by markers in their header, not by paths.
 - The website is published per release, so that it matches PyPI.

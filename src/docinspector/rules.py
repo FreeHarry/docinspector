@@ -1,4 +1,4 @@
-"""The rules: what a docstring must look like."""
+"""The rules: what docstrings must look like and where one is missing."""
 
 import ast
 import builtins
@@ -322,7 +322,8 @@ def check_constructors(
         node = definitions(base.value).get("__init__")
         if isinstance(node, FUNCTION) and ast.get_docstring(node):
             # Sphinx shows the first docstring that it finds in the bases.
-            if parameters(Found(node)) != parameters(Found(init)):
+            documented, names = map(parameters, (Found(node), Found(init)))
+            if documented[1:] != names[1:]:  # without 'self'
                 yield (
                     init.lineno,
                     "__init__ needs a docstring, as its parameters differ "

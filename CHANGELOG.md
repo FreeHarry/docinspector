@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 - Links to PyPI in the README and in GitHub deployments.
-- Rule `constructors` reports needed docstrings of class or `__init__`.
+- Rule `constructors` reports missing docstrings of a class or `__init__`.
 
 ### Changed
 - Rule `raises` checks class docstrings for exceptions of the constructor, too.

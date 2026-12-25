@@ -264,6 +264,7 @@ def test_other_parameters_than_documented_base(
     [
         "class B(A): ...\n",
         "class B(A):\n    def __init__(self, a=1): ...\n",
+        "class B(A):\n    def __init__(this, a): ...\n",
         "class B(A):\n    def __init__(self, *args, **kwargs): ...\n",
         'class B(A):\n    """S."""\n    def __init__(self, b):\n'
         '        """S."""\n',
