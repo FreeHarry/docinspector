@@ -31,7 +31,6 @@ class Base:
     size: int = 0
 
     def __init__(self, a):
-        """{init}"""
         self.kept = a
 
     def run(self): ...
@@ -83,7 +82,7 @@ def problems(
 
 def in_method(root: Path, text: str) -> list[str]:
     """Return the problems of a method documented with ``text``."""
-    return problems(root, SOURCE.format(init="S.", cls="S.", meth=text))
+    return problems(root, SOURCE.format(cls="S.", meth=text))
 
 
 def in_function(root: Path, text: str, body: str) -> list[str]:

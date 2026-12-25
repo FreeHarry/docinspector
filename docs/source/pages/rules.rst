@@ -30,9 +30,9 @@ literals
 A single word in double backticks must be a parameter. If it isn't, it may be the
 old name of a renamed parameter, so it is reported.
 
-The docstring of a function or method can refer to its own parameters and to
-those of enclosing functions. The docstring of a class can refer to the
-parameters of its constructor.
+The docstring of a function or method can refer to its own parameters, that of a
+class to the parameters of its constructor. Both can refer to those of enclosing
+functions, too.
 
 Write any other single word like this:
 
@@ -229,6 +229,9 @@ An exception that the function raises itself and lets through, but doesn't
 name. ``NotImplementedError`` is exempt. Exceptions in variables and attributes,
 as in ``raise self.error``, are not recognised.
 
+The docstring of a class must name what its own ``__init__``, ``__new__`` and
+``__post_init__`` raise, unless they have a docstring themselves.
+
 .. code-block:: python
    :caption: Bad
 
@@ -301,6 +304,38 @@ A comment between signature and docstring.
    def load():
        """Load a file."""
        # Slow for large files.
+
+.. _rule-constructors:
+
+constructors
+============
+
+A class or constructor that lacks a docstring, although Sphinx needs it:
+
+- ``__init__`` or ``__new__`` has a docstring, but the class has none. By
+  default, Sphinx then shows only the signature.
+- ``__init__`` has no docstring and other parameters than the documented
+  ``__init__`` of a base class, whose text Sphinx can show instead. Only classes
+  in your own code count, and an ``__init__`` that takes just ``*args`` or
+  ``**kwargs`` is exempt.
+
+See `class-docstrings` for what belongs where.
+
+.. code-block:: python
+   :caption: Bad
+
+   class File:
+       def __init__(self, path):
+           """Open ``path``, relative to the project."""
+
+.. code-block:: python
+   :caption: Good
+
+   class File:
+       """A file that is open for reading."""
+
+       def __init__(self, path):
+           """Open ``path``, relative to the project."""
 
 Unreadable files
 ================

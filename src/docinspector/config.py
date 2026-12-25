@@ -21,6 +21,7 @@ RULES = {
     "returns": "a documented return value where nothing is returned",
     "yields": "documented yielded values where nothing is yielded",
     "comments": "a comment between signature and docstring",
+    "constructors": "a class or constructor that lacks a needed docstring",
 }
 
 # ============================================================================ #

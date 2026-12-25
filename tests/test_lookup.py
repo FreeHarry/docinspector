@@ -125,7 +125,7 @@ def test_relative_import_is_followed(tmp_path: Path) -> None:
         '        """Use :attr:`x`."""\n',
         'class A:\n    """Use :attr:`n`."""\n    @classmethod\n'
         "    def f(cls):\n        cls.n = 1\n",
-        "class M(type):\n    def __new__(mcs, a):\n"
+        "class M(type):\n    def f(mcs, a):\n"
         '        """S.\n\n        :param a: A.\n        """\n',
         'class A:\n    """``a`` and ``b``."""\n'
         "    @overload\n    def __init__(self, a): ...\n"

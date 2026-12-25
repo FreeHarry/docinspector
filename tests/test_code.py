@@ -1,10 +1,10 @@
-"""Exceptions, results and comments compared with the code."""
+"""Exceptions, results, constructors and comments compared with the code."""
 
 from pathlib import Path
 
 import pytest
 
-from tests.factory import in_function, problems
+from tests.factory import check, in_function, problems
 
 # ============================================================================ #
 # Exceptions and results
@@ -193,6 +193,164 @@ def test_unknown_base_does_not_hide_the_others(tmp_path: Path) -> None:
 )
 def test_results(tmp_path: Path, text: str, body: str, count: int) -> None:
     assert len(in_function(tmp_path, text, body)) == count
+
+
+# ============================================================================ #
+# Constructors
+
+
+BASE = (
+    'class A:\n    """S."""\n    def __init__(self, a):\n        """S."""\n\n\n'
+)
+
+
+@pytest.mark.parametrize("name", ["__init__", "__new__"])
+@pytest.mark.parametrize(
+    "source",
+    [
+        'class A:\n    def NAME(self):\n        """S."""\n',
+        "def f():\n    class A:\n        def NAME(self):\n"
+        '            """S."""\n',
+        "class A:\n    if True:\n        def NAME(self):\n"
+        '            """S."""\n',
+    ],
+)
+def test_documented_constructor_needs_class_docstring(
+    tmp_path: Path, source: str, name: str
+) -> None:
+    text = f"{name} has a docstring, but class A has none"
+    assert problems(tmp_path, source.replace("NAME", name)) == [text]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        BASE,
+        'def __init__():\n    """S."""\n',
+        "class A:\n    def f(self):\n        def __init__():\n"
+        '            """S."""\n',
+        'class A:\n    def __post_init__(self):\n        """S."""\n',
+        'class A:\n    def f(self):\n        """S."""\n',
+        'class A:\n    """S."""\n    def __init__(self): ...\n',
+    ],
+)
+def test_classes_with_all_needed_docstrings(
+    tmp_path: Path, source: str
+) -> None:
+    assert problems(tmp_path, source) == []
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "class B(A):\n    def __init__(self): ...\n",
+        "class B(A):\n    def __init__(self, a, b): ...\n",
+        "class B(A):\n    def __init__(self, *args, b=0): ...\n",
+        "class C(A):\n    def __init__(self, *args): ...\n\n\n"
+        "class B(C):\n    def __init__(self, b): ...\n",
+    ],
+)
+def test_other_parameters_than_documented_base(
+    tmp_path: Path, source: str
+) -> None:
+    assert problems(tmp_path, BASE + source) == [
+        "__init__ needs a docstring, as its parameters differ "
+        "from the documented ones of A"
+    ]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "class B(A): ...\n",
+        "class B(A):\n    def __init__(self, a=1): ...\n",
+        "class B(A):\n    def __init__(self, *args, **kwargs): ...\n",
+        'class B(A):\n    """S."""\n    def __init__(self, b):\n'
+        '        """S."""\n',
+        "class B(A):\n    @overload\n    def __init__(self, b): ...\n"
+        "    def __init__(self, a): ...\n",
+        "class C:\n    def __init__(self, a): ...\n\n\n"
+        "class B(C):\n    def __init__(self, b): ...\n",
+        "import logging\n\n\nclass B(logging.FileHandler):\n"
+        "    def __init__(self, b): ...\n",
+    ],
+)
+def test_constructors_that_need_no_docstring(
+    tmp_path: Path, source: str
+) -> None:
+    assert problems(tmp_path, BASE + source) == []
+
+
+@pytest.mark.parametrize("name", ["__init__", "__new__", "__post_init__"])
+def test_class_names_exceptions_of_constructor(
+    tmp_path: Path, name: str
+) -> None:
+    source = (
+        f'class A:\n    """TEXT"""\n    def {name}(self):\n'
+        "        raise KeyError\n"
+    )
+    assert problems(tmp_path, source.replace("TEXT", "S.")) == [
+        "raises KeyError, but :exc:`KeyError` is missing"
+    ]
+    named = source.replace("TEXT", "Raise :exc:`KeyError`.")
+    assert problems(tmp_path, named) == []
+
+
+def test_class_names_exceptions_of_conditional_constructor(
+    tmp_path: Path,
+) -> None:
+    source = (
+        'class A:\n    """S."""\n    if True:\n'
+        "        def __init__(self):\n            raise KeyError\n"
+    )
+    assert problems(tmp_path, source) == [
+        "raises KeyError, but :exc:`KeyError` is missing"
+    ]
+
+
+def test_class_need_not_name_exceptions_of_inner_class(tmp_path: Path) -> None:
+    source = (
+        'class A:\n    """S."""\n    class B:\n'
+        "        def __init__(self):\n            raise KeyError\n"
+    )
+    assert problems(tmp_path, source) == []
+
+
+def test_exception_of_two_constructors_is_reported_once(
+    tmp_path: Path,
+) -> None:
+    source = (
+        'class A:\n    """S."""\n'
+        "    def __new__(cls):\n        raise KeyError\n"
+        "    def __init__(self):\n        raise KeyError\n"
+    )
+    assert len(problems(tmp_path, source)) == 1
+
+
+def test_documented_constructor_is_checked_on_its_own(tmp_path: Path) -> None:
+    source = (
+        'class A:\n    """S."""\n    def __init__(self):\n'
+        '        """S."""\n        raise KeyError\n'
+    )
+    found = [(item.line, item.rule) for item in check(tmp_path, source)]
+    assert found == [(4, "raises")]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        'class A:\n    """S."""\n    def __init__(self):\n        try:\n'
+        "            raise KeyError\n        except KeyError:\n"
+        "            pass\n",
+        "class A:\n    def __init__(self):\n        raise KeyError\n\n\n"
+        'class B(A):\n    """S."""\n',
+        'class A:\n    """S."""\n    def f(self):\n        raise KeyError\n',
+    ],
+)
+def test_exceptions_that_a_class_need_not_name(
+    tmp_path: Path, source: str
+) -> None:
+    assert problems(tmp_path, source) == []
 
 
 # ============================================================================ #

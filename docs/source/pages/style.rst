@@ -11,8 +11,8 @@ Content
 
 - Describe what callers need: purpose, effects, constraints and units.
 - Leave out implementation steps, types and history.
-- Name every exception that the function raises itself (`rule-raises`). Tests
-  are exempt by default.
+- Name every exception that the function or constructor raises itself
+  (`rule-raises`). Tests are exempt by default.
 - Mention return values only if they need explaining, and only if there are
   any (`rule-returns`, `rule-yields`).
 
@@ -40,6 +40,32 @@ Otherwise add a blank line and prose that explains only what isn't clear:
        ``projdir`` may lack the file, as in frozen builds. Raise
        :exc:`LookupError` if neither source provides a version.
        """
+
+.. _class-docstrings:
+
+Classes
+=======
+
+Class and constructor have different docstrings (`rule-constructors`):
+
+- The class docstring tells what an instance is and how to use it.
+- The docstring of ``__init__`` explains parameters and exceptions. Leave it out
+  if the signature says enough, or if a word in the class docstring does.
+
+.. code-block:: python
+
+   class Scheduler:
+       """Run tasks one after the other in a thread."""
+
+       def __init__(self, interval: float = 0.1) -> None:
+           """Start the thread, which looks for tasks every ``interval`` seconds."""
+
+By default, Sphinx leaves out the docstring of ``__init__``. This setting in
+``conf.py`` shows it as an entry of its own:
+
+.. code-block:: python
+
+   autodoc_class_signature = "separated"
 
 Fields
 ======

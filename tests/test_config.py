@@ -36,6 +36,7 @@ BROKEN = {
     "returns": 'def f() -> None:\n    """Return it."""\n',
     "yields": 'def f() -> None:\n    """Yield it."""\n',
     "comments": 'def f():\n    # C.\n    """S."""\n',
+    "constructors": 'class A:\n    def __init__(self):\n        """S."""\n',
 }
 
 # ============================================================================ #

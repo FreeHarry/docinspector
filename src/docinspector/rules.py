@@ -9,10 +9,12 @@ import typing as t
 from docutils import nodes
 
 from docinspector.lookup import (
+    CONSTRUCTORS,
     Found,
     class_name,
     is_exception,
     kind,
+    lineage,
     look_up,
     member,
     parameters,
@@ -26,6 +28,7 @@ from docinspector.source import (
     Documented,
     Function,
     Module,
+    definitions,
 )
 
 CONSTANTS = {"True", "False", "None", "Ellipsis", "NotImplemented"}
@@ -112,7 +115,20 @@ class Docstring:
         yield from self.check_text()
         yield from self.check_fields()
         if isinstance(self.node, FUNCTION):
+            yield from self.check_raises(self.node)
             yield from self.check_function(self.node)
+        elif isinstance(self.node, ast.ClassDef):
+            # Constructors with an own docstring are checked on their own.
+            yield from self.check_raises(
+                *(
+                    item
+                    for item, scopes in self.module.scopes.items()
+                    if isinstance(item, FUNCTION)
+                    and item.name in (*CONSTRUCTORS, "__post_init__")
+                    and scopes[:-1] == self.scopes
+                    and not ast.get_docstring(item)
+                )
+            )
 
     def check_names(self) -> t.Iterator[tuple[str, str]]:
         """Yield the names that are outdated or wrongly marked."""
@@ -236,24 +252,28 @@ class Docstring:
                 "':param:' fields are repeated or not in signature order",
             )
 
+    def check_raises(self, *functions: Function) -> t.Iterator[tuple[str, str]]:
+        """Yield the exceptions of ``functions`` that are not named."""
+        if "raises" in self.ignored:
+            return
+        targets = [
+            target for role, target in self.markup.roles if role == "exc"
+        ]
+        targets += [
+            arg for name, arg, _ in self.markup.fields if name == "raises"
+        ]
+        named = {target.split(".")[-1] for target in targets}
+        named |= {class_name(self.look_up(item)) for item in targets}
+        raised: dict[str, str | None] = {}
+        for node in functions:
+            scopes = self.module.scopes[node]
+            raised |= raised_exceptions(node, self.module, scopes)
+        for name, real_name in sorted(raised.items()):
+            if not named & {name, real_name}:
+                yield "raises", f"raises {name}, but :exc:`{name}` is missing"
+
     def check_function(self, node: Function) -> t.Iterator[tuple[str, str]]:
-        """Yield the exceptions and results of ``node`` that don't fit."""
-        if "raises" not in self.ignored:
-            targets = [
-                target for role, target in self.markup.roles if role == "exc"
-            ]
-            targets += [
-                arg for name, arg, _ in self.markup.fields if name == "raises"
-            ]
-            named = {target.split(".")[-1] for target in targets}
-            named |= {class_name(self.look_up(item)) for item in targets}
-            raised = raised_exceptions(node, self.module, self.scopes)
-            for name, real_name in sorted(raised.items()):
-                if not named & {name, real_name}:
-                    yield (
-                        "raises",
-                        f"raises {name}, but :exc:`{name}` is missing",
-                    )
+        """Yield the documented results of ``node`` that don't fit."""
         result = annotation(node.returns)
         yields = any(
             isinstance(item, ast.Yield | ast.YieldFrom)
@@ -270,6 +290,52 @@ def annotation(node: ast.expr | None) -> str:
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         return node.value.strip()
     return ast.unparse(node) if node else ""
+
+
+# ============================================================================ #
+# Constructors
+
+
+def check_constructors(
+    cls: ast.ClassDef, module: Module
+) -> t.Iterator[tuple[int, str]]:
+    """Yield the line and text for each docstring that ``cls`` lacks."""
+    own = definitions(cls)
+    if not ast.get_docstring(cls):
+        for name in CONSTRUCTORS:
+            node = own.get(name)
+            if isinstance(node, FUNCTION) and ast.get_docstring(node):
+                yield (
+                    node.lineno,
+                    f"{name} has a docstring, but class {cls.name} has none",
+                )
+    init = own.get("__init__")
+    if (
+        not isinstance(init, FUNCTION)
+        or ast.get_docstring(init)
+        or only_forwards(init)
+    ):
+        return
+    for base in lineage(Found(cls, module)):
+        if not isinstance(base.value, ast.ClassDef):
+            continue
+        node = definitions(base.value).get("__init__")
+        if isinstance(node, FUNCTION) and ast.get_docstring(node):
+            # Sphinx shows the first docstring that it finds in the bases.
+            if parameters(Found(node)) != parameters(Found(init)):
+                yield (
+                    init.lineno,
+                    "__init__ needs a docstring, as its parameters differ "
+                    f"from the documented ones of {base.value.name}",
+                )
+            return
+
+
+def only_forwards(node: Function) -> bool:
+    """Check whether a method takes only a variable number of arguments."""
+    args = node.args
+    named = [*args.posonlyargs, *args.args][1:] + args.kwonlyargs
+    return not named and bool(args.vararg or args.kwarg)
 
 
 # ============================================================================ #
@@ -296,6 +362,9 @@ def check_module(
     for node, scopes in documented.items():
         if not isinstance(node, (ast.Module, ast.ClassDef, *FUNCTION)):
             continue
+        if isinstance(node, ast.ClassDef) and "constructors" not in ignored:
+            for line, problem in check_constructors(node, module):
+                yield line, "constructors", problem
         text = ast.get_docstring(node)
         if not text:
             continue

@@ -96,7 +96,9 @@ the `docstring style <style>`:
        "D419",  # no empty docstrings
    ]
 
-- Add ``D1`` to require docstrings; ``docinspector`` checks only existing ones.
+- Add ``D1`` to require docstrings; ``docinspector`` checks only existing ones,
+  apart from `rule-constructors`. ``D107`` requires one in every ``__init__``, so
+  ignore it if you want them only where they explain something.
 - Leave out ``DOC``: it expects sections, which `rule-sections` forbids.
 - Run ``ruff format``, too: it fixes indentation and surrounding whitespace.
 

@@ -16,6 +16,8 @@ from docinspector.source import (
     last_name,
 )
 
+CONSTRUCTORS = ("__init__", "__new__")
+
 # ============================================================================ #
 # Looking up names
 
@@ -269,7 +271,7 @@ def parameters(found: Found) -> list[str]:
         return [arg.arg for arg in (*every, args.kwarg) if arg]
     if not isinstance(node, ast.ClassDef):
         return []
-    for name in ("__init__", "__new__"):
+    for name in CONSTRUCTORS:
         creator = member(found, name)
         if creator and isinstance(creator.value, FUNCTION):
             return parameters(creator)
